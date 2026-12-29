@@ -140,7 +140,7 @@ public sealed class BlacklistService
 
         // Refactor this when DeleteWithOutPutAsync() is available for PostgreSQL
 
-        var entry = await db.Blacklist.FirstAsync(x => x.ContextId == contextId);
+        var entry = await db.Blacklist.FirstAsyncEF(x => x.ContextId == contextId);
 
         _dbCache.Blacklist.TryRemove(contextId);
         db.Remove(entry);
@@ -187,7 +187,7 @@ public sealed class BlacklistService
         return await db.Blacklist
             .Where(predicate ?? (x => true))
             .Select(selector)
-            .ToArrayAsync();
+            .ToArrayAsyncEF();
     }
 
     /// <summary>

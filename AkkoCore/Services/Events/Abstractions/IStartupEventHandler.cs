@@ -45,5 +45,5 @@ public interface IStartupEventHandler
     /// Unregisters disabled commands from the command handler of the current client,
     /// then sets up the cache for disabled commands if it hasn't been already.
     /// </summary>
-    public Task UnregisterCommandsAsync(DiscordClient client, ReadyEventArgs eventArgs);
+    Task UnregisterCommandsAsync(DiscordClient client, ReadyEventArgs eventArgs);
 }

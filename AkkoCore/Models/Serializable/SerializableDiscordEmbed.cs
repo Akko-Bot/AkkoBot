@@ -400,7 +400,7 @@ public class SerializableDiscordEmbed
     public static string DecomposeEmbedFields(IEnumerable<SerializableEmbedField> originalFields, int inlineLimit = 0)
     {
         // Redistribute the fields into groups based on their inline property
-        var sisterFields = new List<List<SerializableEmbedField>> { new List<SerializableEmbedField>() };
+        var sisterFields = new List<List<SerializableEmbedField>> { new() };
         int sisterGroup = 0, inlinedEmbeds = 0;
 
         // Build the groups

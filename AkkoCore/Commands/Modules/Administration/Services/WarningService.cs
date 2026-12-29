@@ -468,13 +468,13 @@ public sealed class WarningService
     {
         return new WarnPunishEntity[]
         {
-                new WarnPunishEntity()
+                new()
                 {
                     GuildIdFK = sid,
                     WarnAmount = 3,
                     Type = PunishmentType.Kick
                 },
-                new WarnPunishEntity()
+                new()
                 {
                     GuildIdFK = sid,
                     WarnAmount = 5,

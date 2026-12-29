@@ -147,5 +147,5 @@ public interface IDbCache : IDisposable
     /// </summary>
     /// <param name="sid">The ID of the Discord guild.</param>
     /// <returns><see langword="true"/> if the database guild was successfully removed, <see langword="false"/> otherwise.</returns>
-    public bool TryRemoveDbGuild(ulong sid);
+    bool TryRemoveDbGuild(ulong sid);
 }

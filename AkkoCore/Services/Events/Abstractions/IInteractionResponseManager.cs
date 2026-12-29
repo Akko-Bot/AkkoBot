@@ -24,12 +24,12 @@ public interface IInteractionResponseManager
     /// Adds a controller to this handler.
     /// </summary>
     /// <param name="slashController">The controller to be added.</param>
-    public void Add(ISlashController slashController);
+    void Add(ISlashController slashController);
 
     /// <summary>
     /// Adds multiple controllers to this handler.
     /// </summary>
     /// <param name="slashControllers">The controllers to be added.</param>
     /// <exception cref="ArgumentNullException">Occurs when <paramref name="slashControllers"/> is <see langword="null"/>.</exception>
-    public void AddRange(IEnumerable<ISlashController> slashControllers);
+    void AddRange(IEnumerable<ISlashController> slashControllers);
 }
