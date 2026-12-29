@@ -28,7 +28,6 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
         ["bot.id"] = (context) => context.Client.CurrentUser.Id,
         ["bot.name"] = (context) => context.Client.CurrentUser.Username,
-        ["bot.discrim"] = (context) => context.Client.CurrentUser.Discriminator,
         ["bot.fullname"] = (context) => context.Client.CurrentUser.GetFullname(),
         ["bot.mention"] = (context) => context.Client.CurrentUser.Mention,
         ["bot.creationdate"] = (context) => context.Client.CurrentUser.CreationTimestamp.ToDiscordTimestamp(TimestampFormat.ShortDateTime),
@@ -75,7 +74,6 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
         ["user.id"] = (context) => context.User.Id,
         ["user.name"] = (context) => context.User.Username,
-        ["user.discrim"] = (context) => context.User.Discriminator,
         ["user.fullname"] = (context) => context.User.GetFullname(),
         ["user.nickname"] = (context) => context.Member?.DisplayName,
         ["user.mention"] = (context) => context.User.Mention,

@@ -86,6 +86,13 @@ public class BotCore : IDisposable
     }
 
     public void Dispose()
+        => Dispose(true);
+
+    /// <summary>
+    /// Releases the resources used by the bot.
+    /// </summary>
+    /// <param name="closeConnection">Defines whether the connection to Discord should be closed. This may block if Discord is unreachable.</param>
+    internal void Dispose(bool closeConnection)
     {
         // Dispose singletons
         var discordEvents = CommandExt[0].Services.GetService<IDiscordEventManager>();
@@ -100,10 +107,11 @@ public class BotCore : IDisposable
         CommandExt[0].Services.GetService<ITimerManager>()?.Dispose();
         CommandExt[0].Services.GetService<ICommandCooldown>()?.Dispose();
         CommandExt[0].Services.GetService<IGatekeepEventHandler>()?.Dispose();
-        CommandExt[0].Services.GetService<IInteractionEventHandler>()?.Dispose();
+        CommandExt[0].Services.GetService<IInteractionEventsHandler>()?.Dispose();
 
         // Dispose clients - this also disposes the extensions
-        _ = BotShardedClient.StopAsync();
+        if (closeConnection)
+            _ = BotShardedClient.StopAsync();
 
         GC.SuppressFinalize(this);
     }

@@ -12,5 +12,5 @@ public interface ICogs
     /// <summary>
     /// Collection of cog names and their headers.
     /// </summary>
-    public IReadOnlyDictionary<string, CogHeader> Headers { get; }
+    IReadOnlyDictionary<string, CogHeader> Headers { get; }
 }

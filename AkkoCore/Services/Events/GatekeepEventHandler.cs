@@ -11,7 +11,6 @@ using DSharpPlus;
 using DSharpPlus.CommandsNext;
 using DSharpPlus.Entities;
 using DSharpPlus.EventArgs;
-using Kotz.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
@@ -63,9 +62,6 @@ internal sealed class GatekeepEventHandler : IGatekeepEventHandler
             PunishmentType.AddRole => _antiAltActions.RoleAltAsync(context, eventArgs.Member, gatekeeper.AntiAltRoleId ?? default),
             _ => throw new NotImplementedException($"Punishment of type {gatekeeper.AntiAltPunishType} has not been implemented for alts."),
         };
-
-        if (gatekeeper.AntiAltPunishType is PunishmentType.Kick or PunishmentType.Ban)
-            eventArgs.Handled = true;
 
         await action;
     }

@@ -76,7 +76,7 @@ internal sealed class GuildLogGenerator : IGuildLogGenerator
         var webhookMessage = new SerializableDiscordEmbed()
             .WithColor((message.Author as DiscordMember)?.Color.ToString())
             .WithAuthor("log_message_deleted_title", message.JumpLink.AbsoluteUri)
-            .WithTitle(DiscordUserExt.GetFullname(message.Author))
+            .WithTitle(message.Author.GetFullname())
             .WithDescription($"{_localizer.GetResponseString(settings.Locale, "channel")}: {message.Channel.Mention} | {message.Channel.Name}\n\n{message.Content}")
             .AddField("author_mention", message.Author.Mention, true)
             .AddField("deleted_on", DateTimeOffset.Now.ToDiscordTimestamp(), true)

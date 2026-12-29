@@ -1,6 +1,5 @@
 ﻿using AkkoCore.Commands.Attributes;
 using AkkoCore.Commands.Modules.Administration.Services;
-using AkkoCore.Extensions;
 using AkkoCore.Services.Caching.Abstractions;
 using DSharpPlus;
 using DSharpPlus.CommandsNext;
@@ -36,7 +35,7 @@ public abstract class AkkoCommandModule : BaseCommandModule
             .Concat(await GetUnmentionedUsersAsync(context, dbCache))
             .Append(context.User)
             .Distinct()
-            .Where(x => !dbCache.Users.TryGetValue(x.Id, out var dbUser) || !dbUser.FullName.Equals(x.GetFullname(), StringComparison.Ordinal))
+            .Where(x => !dbCache.Users.TryGetValue(x.Id, out var dbUser) || dbUser.IsOutdated(x))
             .ToArray();
 
         await userService.SaveUsersAsync(mentionedUsers);

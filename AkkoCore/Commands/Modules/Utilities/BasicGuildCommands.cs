@@ -119,7 +119,7 @@ public sealed class BasicGuildCommands : AkkoCommandModule
 
         var title = (user is null)
             ? "roles_title"
-            : context.FormatLocalized("userroles_title", user.Username);
+            : context.FormatLocalized("userroles_title", user.GetFullname());
 
         var embed = new SerializableDiscordEmbed();
 

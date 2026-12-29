@@ -53,14 +53,7 @@ public sealed class BotCoreBuilder
         _loggerFactory = loggerFactory;
         _cmdServices = cmdServices ?? new ServiceCollection();
 
-        _dbConnectionString = (!string.IsNullOrWhiteSpace(_creds.Database["custom_connection_string"]))
-            ? _creds.Database["custom_connection_string"]
-            : @"Server=127.0.0.1;" +
-              @"Port=5432;" +
-              @"Database=AkkoBotDb;" +
-              $"User Id={_creds.Database["role"]};" +
-              $"Password={_creds.Database["password"]};" +
-              @"CommandTimeout=20;";
+        _dbConnectionString = DbConnectionString.Get(_creds);
     }
 
     /// <summary>
@@ -422,6 +415,9 @@ public sealed class BotCoreBuilder
             // > Utilities
             ServiceDescriptor.Singleton(_ => new DiscordWebhookClient(loggerFactory: _loggerFactory, minimumLogLevel: LogLevel.None)),
 
+            // > Connection
+            ServiceDescriptor.Singleton<IConnectionMonitor>(_ => new ConnectionMonitor()),
+
             // > Cogs
             ServiceDescriptor.Singleton<ICogs>(_ => new Cogs(cogSetups))
         };
@@ -500,7 +496,6 @@ public sealed class BotCoreBuilder
         // Setup client interactivity
         var interactivityOptions = new InteractivityConfiguration()
         {
-            AckPaginationButtons = true,
             ResponseBehavior = InteractionResponseBehavior.Ignore,      // Sets whether interactive messages should ignore or respond to invalid input
             ButtonBehavior = ButtonPaginationBehavior.DeleteButtons,    // Sets what should happen to buttons when an interaction is done running.
             PaginationBehaviour = PaginationBehaviour.WrapAround,       // Sets whether paginated responses should wrap from first page to last page and vice-versa

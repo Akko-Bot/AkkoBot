@@ -38,7 +38,7 @@ public interface ILocalizer : IDisposable
     /// <returns></returns>
     /// <exception cref="ArgumentNullException">Occurs when <paramref name="locale"/> or <paramref name="keyPart"/> are <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">Occurs when <paramref name="locale"/> is not a valid locale.</exception>
-    public IEnumerable<KeyValuePair<string, string>> GetResponsePairsByPartialKey(string locale, string keyPart);
+    IEnumerable<KeyValuePair<string, string>> GetResponsePairsByPartialKey(string locale, string keyPart);
 
     /// <summary>
     /// Gets a collection of the specified response strings.

@@ -2,13 +2,10 @@ using AkkoCore.Commands.Attributes;
 using AkkoCore.Common;
 using AkkoCore.Config.Abstractions;
 using AkkoCore.Config.Models;
-using AkkoCore.Extensions;
 using AkkoCore.Services.Localization.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using YamlDotNet.Serialization;
 
 namespace AkkoCore.Commands.Modules.Self.Services;
 
@@ -103,10 +100,9 @@ public sealed class BotConfigService
     }
 
     /// <summary>
-    /// Serializes a credentials file.
+    /// Saves the credentials to the credentials file.
     /// </summary>
-    /// <param name="creds">The data to be serialized.</param>
-    /// <returns>The text stream.</returns>
-    public TextWriter SerializeCredentials(Credentials creds)
-        => creds.ToYaml(File.CreateText(AkkoEnvironment.CredsPath), new Serializer());
+    /// <param name="creds">The credentials to be saved.</param>
+    public void SaveCredentials(Credentials creds)
+        => _configLoader.SaveConfig(creds, AkkoEnvironment.CredsPath);
 }

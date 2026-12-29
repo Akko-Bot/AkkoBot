@@ -327,7 +327,7 @@ public sealed class BotConfigCommands : AkkoCommandModule
         {
             if (_creds.OwnerIds.Add(user.Id))
             {
-                using var writer = _service.SerializeCredentials(_creds);
+                _service.SaveCredentials(_creds);
                 await context.Message.CreateReactionAsync(AkkoStatics.SuccessEmoji);
             }
             else
@@ -340,7 +340,7 @@ public sealed class BotConfigCommands : AkkoCommandModule
         {
             if (_creds.OwnerIds.TryRemove(user.Id))
             {
-                using var writer = _service.SerializeCredentials(_creds);
+                _service.SaveCredentials(_creds);
                 await context.Message.CreateReactionAsync(AkkoStatics.SuccessEmoji);
             }
             else

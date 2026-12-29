@@ -56,6 +56,9 @@ public void OtherMethod(int number)
 - Pull requests that change the `.editorconfig` file in an attempt to circumvent its style rules **will not** be merged.
 - Pull requests that add entries to the `GlobalSuppressions.cs` file with no justification **will not** be merged.
 
+## Database Tests
+Some tests need PostgreSQL. They use the server from the bot's `credentials.yaml`, whose user must be allowed to create databases, and are skipped if that file does not exist. The tests run in a temporary database, which is deleted afterwards.
+
 ## Code Changes
 - All pull requests must be successfully built by the CI tests on the repository. Pull requests that fail on them **will not** be merged.
 - Pull requests may undergo a manual code review. Pull requests that fail to address the points brought in the review **will not** be merged.

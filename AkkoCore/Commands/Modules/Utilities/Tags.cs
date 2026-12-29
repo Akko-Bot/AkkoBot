@@ -180,8 +180,11 @@ public sealed class Tags : AkkoCommandModule
             embed.WithDescription("tag_not_found");
         else
         {
-            var author = (_dbCache.Users.TryGetValue(tag.AuthorId, out var dbUser))
-                ? default
+            DiscordMember? member = default;
+            context.Guild?.Members.TryGetValue(tag.AuthorId, out member);
+
+            var author = (_dbCache.Users.TryGetValue(tag.AuthorId, out var dbUser) || member is not null)
+                ? member
                 : (context.Guild is null)
                     ? await context.Client.GetUserSafelyAsync(tag.AuthorId)
                     : await context.Guild.GetMemberSafelyAsync(tag.AuthorId) ?? await context.Client.GetUserSafelyAsync(tag.AuthorId);
@@ -189,7 +192,7 @@ public sealed class Tags : AkkoCommandModule
             embed.WithTitle(context.FormatLocalized("{0} {1}", "tag", $"#{tag.Id}"))
                 .WithDescription((tag.IsEmoji) ? tag.Response : Formatter.BlockCode(tag.Response, "yaml"))
                 .AddField("trigger", tag.Trigger, true)
-                .AddField("author", dbUser?.FullName ?? author?.GetFullname() ?? "DeletedUser", true)
+                .AddField("author", author?.GetFullname() ?? dbUser?.FullName ?? "DeletedUser", true)
                 .WithFooter(context.FormatLocalized("{0}: {1}", "reaction", (tag.IsEmoji) ? AkkoStatics.SuccessEmoji : AkkoStatics.FailureEmoji));
 
             if (tag.Behavior is not TagBehavior.None)

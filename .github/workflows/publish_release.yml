@@ -1,0 +1,82 @@
+name: Publish Release
+
+on:
+  release:
+    types: [ published ] # Includes pre-releases
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/dotnet.yml
+
+  package:
+    name: Package (${{ matrix.name }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            targets: win-x64
+          - name: linux
+            os: ubuntu-latest
+            targets: linux-x64 linux-arm64
+          - name: macos
+            os: macos-latest
+            targets: osx-x64 osx-arm64
+          - name: cogs
+            os: ubuntu-latest
+            targets: cogs
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Build packages
+      shell: bash
+      env:
+        TAG: ${{ github.event.release.tag_name }}
+        TARGETS: ${{ matrix.targets }}
+      run: |
+        read -ra targets <<< "$TARGETS"
+        bash ./build.sh "$TAG" "${targets[@]}"
+    - name: Store packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: packages-${{ matrix.name }}
+        path: AkkoBot/bin/Release/net11.0/*.zip
+        if-no-files-found: error
+        overwrite: true # Allows the workflow to be re-run
+
+  upload:
+    name: Upload
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required for attaching files to the release
+
+    steps:
+    - name: Get packages
+      uses: actions/download-artifact@v8
+      with:
+        pattern: packages-*
+        path: packages
+        merge-multiple: true
+    - name: Attach packages to the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: gh release upload "$TAG" packages/*.zip --clobber

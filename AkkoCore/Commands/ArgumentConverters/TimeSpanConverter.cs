@@ -34,7 +34,7 @@ internal sealed class TimeSpanConverter : IArgumentConverter<TimeSpan>
 
         var result = TimeSpan.Zero;
 
-        foreach (Group group in match.Groups.Values.Skip(1))
+        foreach (var group in match.Groups.Values.Skip(1))
         {
             var groupValue = group.Value;
 

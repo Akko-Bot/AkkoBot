@@ -5,73 +5,50 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  # Allows the release workflow to run the tests
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  windows_build:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
 
-    runs-on: windows-latest
+    # Releases must always be tested
+    if: "github.event_name == 'release' || !contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[ci-skip]')"
 
-    if: "!contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[ci-skip]')"
-
-    env:
-      DOTNET_NOLOGO: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
-
-    steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v2
-      with:
-        dotnet-version: 7.0.x
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Build
-      run: dotnet build --no-restore
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
-
-  linux_build:
-
-    runs-on: ubuntu-latest
-
-    if: "!contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[ci-skip]')"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest, macos-latest ]
 
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
 
     steps:
-    - uses: actions/checkout@v3
+    - name: Checkout
+      uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v2
+      uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 7.0.x
+        dotnet-version: 11.0.x
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
+    # The database tests use the server from the bot's credentials file and are skipped without it.
+    # Only Linux runners support containers, so they are skipped on the other systems.
+    - name: Start database
+      if: runner.os == 'Linux'
+      run: |
+        docker run -d --name akkobot-db -e POSTGRES_PASSWORD=ci_password -p 127.0.0.1:5432:5432 docker.io/library/postgres:18-alpine
+        timeout 60 bash -c 'until docker exec akkobot-db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
 
-  osx_build:
-
-    runs-on: macos-latest
-
-    if: "!contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[ci-skip]')"
-
-    env:
-      DOTNET_NOLOGO: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
-
-    steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v2
-      with:
-        dotnet-version: 7.0.x
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Build
-      run: dotnet build --no-restore
+        config_dir=AkkoBot/bin/Debug/net11.0/Data/Config
+        mkdir -p "$config_dir"
+        printf 'database:\n  role: postgres\n  password: ci_password\n' > "$config_dir/credentials.yaml"
     - name: Test
       run: dotnet test --no-build --verbosity normal

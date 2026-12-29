@@ -5,9 +5,7 @@ using AkkoCore.Services.Database;
 using AkkoCore.Services.Database.Entities;
 using AkkoCore.Services.Database.Queries;
 using DSharpPlus.Entities;
-using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -44,13 +42,12 @@ public sealed class DiscordUserService
         // Update old users
         foreach (var user in mentionedUsers)
         {
-            if (!_dbCache.Users.TryGetValue(user.Id, out var dbUser) || dbUser.FullName.Equals(user.GetFullname(), StringComparison.Ordinal))
+            if (!_dbCache.Users.TryGetValue(user.Id, out var dbUser) || !dbUser.IsOutdated(user))
                 continue;
 
             db.Upsert(dbUser);
 
-            dbUser.Username = user.Username;
-            dbUser.Discriminator = user.Discriminator;
+            dbUser.UpdateName(user);
         }
 
         var updated = await db.SaveChangesAsync();
@@ -64,12 +61,15 @@ public sealed class DiscordUserService
         if (newDbUsers.Length is 0)
             return (0, updated);
 
-        var inserted = await db.BulkCopyAsync(newDbUsers);
+        // Don't use bulk copy here, as it doesn't set the IDs of the entities
+        // and they are needed for updating the users stored in the cache
+        db.DiscordUsers.AddRange(newDbUsers);
+        var inserted = await db.SaveChangesAsync();
 
         // Add new users to the cache
         foreach (var dbUser in newDbUsers)
             _dbCache.Users.TryAdd(dbUser.UserId, dbUser);
 
-        return ((int)inserted.RowsCopied, updated);
+        return (inserted, updated);
     }
 }

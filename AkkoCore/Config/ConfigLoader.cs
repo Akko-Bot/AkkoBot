@@ -2,8 +2,11 @@
 using AkkoCore.Config.Abstractions;
 using AkkoCore.Config.Models;
 using AkkoCore.Extensions;
+using AkkoCore.Services.Database;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -16,17 +19,28 @@ public sealed class ConfigLoader : IConfigLoader
 {
     private readonly ISerializer _serializer;
     private readonly IDeserializer _deserializer;
+    private readonly bool _isInteractive;
 
-    public ConfigLoader(ISerializer? serializer = default, IDeserializer? deserializer = default)
+    /// <summary>
+    /// Initializes a configuration loader.
+    /// </summary>
+    /// <param name="serializer">The serializer to be used. By default, it uses the snake_case convention for naming variables.</param>
+    /// <param name="deserializer">The deserializer to be used. By default, it uses the snake_case convention for naming variables.</param>
+    /// <param name="isInteractive">Defines whether there is a user to correct the credentials. By default, it depends on whether a terminal is attached.</param>
+    public ConfigLoader(ISerializer? serializer = default, IDeserializer? deserializer = default, bool? isInteractive = default)
     {
+        _isInteractive = isInteractive ?? !Console.IsInputRedirected;
         _serializer = serializer ?? new SerializerBuilder().WithNamingConvention(UnderscoredNamingConvention.Instance).Build();
         _deserializer = deserializer ?? new DeserializerBuilder().WithNamingConvention(UnderscoredNamingConvention.Instance).Build();
     }
 
     public Credentials LoadCredentials(string filePath)
     {
-        while (!IsValidCredential(filePath)) { }
-        return GetCredentials(filePath);
+        while (true)
+        {
+            if (TryLoadCredentials(filePath, out var creds))
+                return creds;
+        }
     }
 
     public T LoadConfig<T>(string filePath) where T : new()
@@ -68,17 +82,47 @@ public sealed class ConfigLoader : IConfigLoader
     }
 
     /// <summary>
-    /// Checks if the credentials file is remotely valid.
+    /// Attempts to load the credentials and asks the user to correct them if they seem to be invalid.
     /// </summary>
     /// <param name="filePath">Path to the credentials file, with its name and extension.</param>
-    /// <returns><see langword="true"/> if it seems to be valid, <see langword="false"/> otherwise.</returns>
-    private bool IsValidCredential(string filePath)
+    /// <param name="creds">The credentials, <see langword="null"/> if they are not valid.</param>
+    /// <returns><see langword="true"/> if the credentials seem to be valid, <see langword="false"/> otherwise.</returns>
+    /// <exception cref="InvalidCredentialsException">Occurs when the credentials are not valid and there is no interactive terminal.</exception>
+    private bool TryLoadCredentials(string filePath, [NotNullWhen(true)] out Credentials? creds)
     {
-        // Open the file and deserialize it.
-        var creds = GetCredentials(filePath);
+        creds = default;
+
+        if (!File.Exists(filePath))
+        {
+            CreateConfigFile<Credentials>(filePath);
+
+            PauseProgram(
+                @"A credentials file has been generated for you at:" +
+                Environment.NewLine + Environment.NewLine + filePath + Environment.NewLine + Environment.NewLine +
+                @"Please, add your data to it and"
+            );
+
+            return false;
+        }
+
+        try
+        {
+            using var reader = new StreamReader(File.OpenRead(filePath));
+            creds = reader.FromYaml<Credentials>(_deserializer);
+        }
+        catch (YamlException ex)
+        {
+            // The message of the exception may contain secrets, so don't show it
+            PauseProgram(
+                $"Your credentials file has an error near line {ex.Start.Line}." + Environment.NewLine +
+                "Please, correct it and"
+            );
+
+            return false;
+        }
 
         // Check if token and database password are remotely valid.
-        if (creds.Token.Length < 50)
+        if (creds?.Token is not { Length: >= 50 })
         {
             PauseProgram(
                 "Your token is probably invalid." + Environment.NewLine +
@@ -87,9 +131,9 @@ public sealed class ConfigLoader : IConfigLoader
 
             return false;
         }
-        else if (string.IsNullOrWhiteSpace(creds.Database["custom_connection_string"])
-            && (string.IsNullOrWhiteSpace(creds.Database["password"])
-            || creds.Database["password"].Equals("postgres_password_here", StringComparison.Ordinal)))
+        else if (string.IsNullOrWhiteSpace(DbConnectionString.GetSetting(creds, "custom_connection_string"))
+            && (string.IsNullOrWhiteSpace(DbConnectionString.GetSetting(creds, "password"))
+            || DbConnectionString.GetSetting(creds, "password") is "postgres_password_here"))
         {
             PauseProgram(
                 "You forgot to set your database password." + Environment.NewLine +
@@ -103,36 +147,19 @@ public sealed class ConfigLoader : IConfigLoader
     }
 
     /// <summary>
-    /// Ensures the credentials file exists and deserializes it into a <see cref="Credentials"/> object.
-    /// </summary>
-    /// <param name="filePath">Path to the credentials file, with its name and extension.</param>
-    /// <returns>A <see cref="Credentials"/> object.</returns>
-    private Credentials GetCredentials(string filePath)
-    {
-        // If directory or file don't exist, return false
-        if (!Directory.Exists(AkkoEnvironment.GetFileDirectoryPath(filePath)) || !File.Exists(filePath))
-        {
-            CreateConfigFile<Credentials>(filePath);
-
-            PauseProgram(
-                @"A credentials file has been generated for you at:" +
-                Environment.NewLine + Environment.NewLine + AkkoEnvironment.CredsPath + Environment.NewLine + Environment.NewLine +
-                @"Please, add your data to it and"
-            );
-        }
-
-        // Open the file and deserialize it.
-        using var reader = new StreamReader(File.OpenRead(filePath));
-        return reader.FromYaml<Credentials>(_deserializer);
-    }
-
-    /// <summary>
     /// Pauses the program for the user to read the <paramref name="message"/>.
     /// </summary>
     /// <param name="message">A message to be displayed to the user.</param>
+    /// <exception cref="InvalidCredentialsException">Occurs when there is no interactive terminal.</exception>
     private void PauseProgram(string message)
     {
+        if (!_isInteractive)
+            throw new InvalidCredentialsException(message + " start the bot again.");
+
         Console.WriteLine(message + " press Enter when you are ready.");
-        Console.ReadLine();
+
+        // The input is null when the terminal is closed
+        if (Console.ReadLine() is null)
+            throw new InvalidCredentialsException("The terminal has been closed.");
     }
 }

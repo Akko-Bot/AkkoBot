@@ -6,11 +6,9 @@ using AkkoCore.Models.Serializable;
 using DSharpPlus.CommandsNext;
 using DSharpPlus.CommandsNext.Attributes;
 using DSharpPlus.Entities;
-using Kotz.Extensions;
 using Npgsql;
 using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,6 +17,11 @@ namespace AkkoCog.DangerousCommands.Diagnostics;
 [BotOwner]
 public sealed class DatabaseQueries : AkkoCommandModule
 {
+    /// <summary>
+    /// The maximum file size, in bytes, that Discord allows in servers with no boosts.
+    /// </summary>
+    private const int _maxFileSize = 10 * 1024 * 1024;
+
     private readonly QueryService _service;
 
     public DatabaseQueries(QueryService service)
@@ -78,15 +81,23 @@ public sealed class DatabaseQueries : AkkoCommandModule
             return;
         }
 
-        var (fields, time) = await result;
+        var queryResult = await result;
 
-        var text = SerializableDiscordEmbed.DecomposeEmbedFields(fields)
-            .Replace("\r", string.Empty);
+        var file = Encoding.UTF8.GetBytes(queryResult.ToTable());
 
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text[..text.LastOccurrenceOf('\n', 2)]));    // Substring to remove the last row of empty values
+        if (file.Length > _maxFileSize)
+        {
+            var embed = new SerializableDiscordEmbed()
+                .WithDescription(context.FormatLocalized("sqlselect_too_large", queryResult.Rows.Count, _maxFileSize / 1024 / 1024));
+
+            await context.RespondLocalizedAsync(embed, isError: true);
+            return;
+        }
+
+        using var stream = new MemoryStream(file);
 
         var message = new DiscordMessageBuilder()
-            .WithContent(context.FormatLocalized("sqlselect_title", time.ToString("0.00"), fields.FirstOrDefault()?.Text.Occurrences('\n') ?? 0))
+            .WithContent(context.FormatLocalized("sqlselect_title", queryResult.Time.ToString("0.00"), queryResult.Rows.Count))
             .AddFile("query_result.txt", stream);
 
         await context.Channel.SendMessageAsync(message);

@@ -14,7 +14,7 @@ namespace AkkoCore.Services.Database.Entities;
 public class DiscordUserEntity : DbEntity
 {
     private string _username = "Unknown";
-    private string _discriminator = "0000";
+    private string _discriminator = "0";
 
     /// <summary>
     /// The infractions associated with this user.
@@ -51,16 +51,19 @@ public class DiscordUserEntity : DbEntity
     public string Discriminator
     {
         get => _discriminator;
-        set => _discriminator = value ?? "0000";
+        set => _discriminator = value ?? "0";
     }
 
     /// <summary>
-    /// The username and discriminator of the Discord user.
+    /// The name the Discord user should be displayed as.
     /// </summary>
-    /// <remarks>This property is not mapped.</remarks>
+    /// <remarks>
+    /// This property is not mapped. Humans don't have a discriminator, so only their username is shown.
+    /// Users saved before Discord removed discriminators keep the old one until they are updated.
+    /// </remarks>
     [NotMapped]
     public string FullName
-        => $"{Username}#{Discriminator}";
+        => (Discriminator is "0") ? Username : $"{Username}#{Discriminator}";
 
     public DiscordUserEntity()
     {
@@ -69,6 +72,23 @@ public class DiscordUserEntity : DbEntity
     public DiscordUserEntity(DiscordUser user)
     {
         UserId = user.Id;
+        UpdateName(user);
+    }
+
+    /// <summary>
+    /// Checks if the name stored in this entity is different from the user's current name.
+    /// </summary>
+    /// <param name="user">The Discord user.</param>
+    /// <returns><see langword="true"/> if this entity needs to be updated, <see langword="false"/> otherwise.</returns>
+    public bool IsOutdated(DiscordUser user)
+        => Username != (user.Username ?? "Unknown") || Discriminator != (user.Discriminator ?? "0");
+
+    /// <summary>
+    /// Updates the name stored in this entity.
+    /// </summary>
+    /// <param name="user">The Discord user.</param>
+    public void UpdateName(DiscordUser user)
+    {
         Username = user.Username;
         Discriminator = user.Discriminator;
     }
@@ -76,10 +96,10 @@ public class DiscordUserEntity : DbEntity
     /* Overrides */
 
     public override string ToString()
-        => $"{Username}#{Discriminator}";
+        => FullName;
 
     public static bool operator ==(DiscordUserEntity x, DiscordUserEntity y)
-        => x.UserId == y.UserId && x.Username == y.Username && x.Discriminator == y.Discriminator;
+        => x.UserId == y.UserId && x.Username == y.Username;
 
     public static bool operator !=(DiscordUserEntity x, DiscordUserEntity y)
         => !(x == y);
