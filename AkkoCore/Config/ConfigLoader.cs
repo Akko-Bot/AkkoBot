@@ -2,6 +2,7 @@
 using AkkoCore.Config.Abstractions;
 using AkkoCore.Config.Models;
 using AkkoCore.Extensions;
+using AkkoCore.Services.Database;
 using System;
 using System.IO;
 using YamlDotNet.Serialization;
@@ -87,9 +88,9 @@ public sealed class ConfigLoader : IConfigLoader
 
             return false;
         }
-        else if (string.IsNullOrWhiteSpace(creds.Database["custom_connection_string"])
-            && (string.IsNullOrWhiteSpace(creds.Database["password"])
-            || creds.Database["password"].Equals("postgres_password_here", StringComparison.Ordinal)))
+        else if (string.IsNullOrWhiteSpace(DbConnectionString.GetSetting(creds, "custom_connection_string"))
+            && (string.IsNullOrWhiteSpace(DbConnectionString.GetSetting(creds, "password"))
+            || DbConnectionString.GetSetting(creds, "password") is "postgres_password_here"))
         {
             PauseProgram(
                 "You forgot to set your database password." + Environment.NewLine +

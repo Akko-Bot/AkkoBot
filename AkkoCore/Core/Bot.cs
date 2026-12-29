@@ -4,6 +4,7 @@ using AkkoCore.Config.Abstractions;
 using AkkoCore.Config.Models;
 using AkkoCore.Core.Abstractions;
 using AkkoCore.Core.Common;
+using AkkoCore.Services.Database;
 using DSharpPlus;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -73,6 +74,13 @@ public sealed class Bot : IDisposable
                     @"A restart has been requested."
                 );
             }
+        }
+        catch (InvalidConnectionStringException ex)
+        {
+            PrintError(ex.Message + Environment.NewLine);
+
+            Console.WriteLine("Press Enter to exit.");
+            Console.ReadLine();
         }
         catch (NpgsqlException ex)
         {
