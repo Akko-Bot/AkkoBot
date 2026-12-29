@@ -49,10 +49,6 @@ public sealed class OwnerCommands : AkkoCommandModule
 
         await context.RespondLocalizedAsync(embed);
 
-        // Clean-up
-        foreach (var client in _shardedClient.ShardClients.Values)
-            await client.DisconnectAsync();
-
         context.Services.GetRequiredService<IBotLifetime>().Shutdown();
     }
 
@@ -64,10 +60,6 @@ public sealed class OwnerCommands : AkkoCommandModule
             .WithDescription("restart");
 
         await context.RespondLocalizedAsync(embed);
-
-        // Clean-up
-        foreach (var client in _shardedClient.ShardClients.Values)
-            await client.DisconnectAsync();
 
         context.Services.GetRequiredService<IBotLifetime>().Restart();
     }

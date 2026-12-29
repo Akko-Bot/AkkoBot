@@ -415,6 +415,9 @@ public sealed class BotCoreBuilder
             // > Utilities
             ServiceDescriptor.Singleton(_ => new DiscordWebhookClient(loggerFactory: _loggerFactory, minimumLogLevel: LogLevel.None)),
 
+            // > Connection
+            ServiceDescriptor.Singleton<IConnectionMonitor>(_ => new ConnectionMonitor()),
+
             // > Cogs
             ServiceDescriptor.Singleton<ICogs>(_ => new Cogs(cogSetups))
         };

@@ -43,4 +43,33 @@ public sealed class CredentialsTests
             File.Delete(AkkoEnvironment.CredsPath);
         }
     }
+
+    [Theory]
+    [InlineData(null, "has been generated")]
+    [InlineData("", "token")]
+    [InlineData("token: s3cret", "token")]
+    [InlineData("token: [s3cret", "error near line")]
+    [InlineData("token: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ndatabase:\n  role: s3cret", "database password")]
+    [InlineData("token: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ndatabase:", "database password")]
+    internal void InvalidCredentialsWithoutTerminalTest(string content, string expectedMessage)
+    {
+        var directory = Directory.CreateTempSubdirectory("akko-tests-");
+        var filePath = Path.Combine(directory.FullName, "credentials.yaml");
+
+        try
+        {
+            if (content is not null)
+                File.WriteAllText(filePath, content);
+
+            var exception = Assert.Throws<InvalidCredentialsException>(() => new ConfigLoader(isInteractive: false).LoadCredentials(filePath));
+
+            Assert.Contains(expectedMessage, exception.Message);
+            Assert.DoesNotContain("s3cret", exception.Message);
+            Assert.True(File.Exists(filePath));
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
 }

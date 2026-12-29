@@ -1,12 +1,15 @@
 using AkkoCore.Commands.Attributes;
+using AkkoCore.Core.Abstractions;
 using AkkoCore.Services.Events.Abstractions;
 using DSharpPlus;
 using DSharpPlus.CommandsNext;
+using DSharpPlus.EventArgs;
 using DSharpPlus.SlashCommands;
 using LinqToDB;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace AkkoCore.Services.Events;
 
@@ -27,11 +30,12 @@ internal sealed class DiscordEventManager : IDiscordEventManager
     private readonly ITagEventHandler _tagEventHandler;
     private readonly ICommandHandler _commandHandler;
     private readonly IInteractionEventsHandler _interactionEventHandler;
+    private readonly IConnectionMonitor _connectionMonitor;
     private readonly DiscordShardedClient _shardedClient;
 
     public DiscordEventManager(IVoiceRoleConnectionHandler vcRoleHandler, IStartupEventHandler startup, IGuildLoadHandler guildLoader, IGuildEventsHandler guildEventsHandler,
         IGlobalEventsHandler globalEventsHandler, ICommandLogHandler cmdLogHandler, IGatekeepEventHandler gatekeeper, IGuildLogEventHandler guildLogger, ITagEventHandler tagEventsHandler,
-        ICommandHandler commandHandler, IInteractionEventsHandler interactionEventsHandler, DiscordShardedClient shardedClient)
+        ICommandHandler commandHandler, IInteractionEventsHandler interactionEventsHandler, IConnectionMonitor connectionMonitor, DiscordShardedClient shardedClient)
     {
         _startup = startup;
         _voiceRoleHandler = vcRoleHandler;
@@ -44,6 +48,7 @@ internal sealed class DiscordEventManager : IDiscordEventManager
         _tagEventHandler = tagEventsHandler;
         _commandHandler = commandHandler;
         _interactionEventHandler = interactionEventsHandler;
+        _connectionMonitor = connectionMonitor;
         _shardedClient = shardedClient;
     }
 
@@ -52,6 +57,13 @@ internal sealed class DiscordEventManager : IDiscordEventManager
 
     public void RegisterStartupEvents()
     {
+        // Track the connection of each shard
+        _shardedClient.Ready += SetShardOnlineAsync;
+        _shardedClient.Resumed += SetShardOnlineAsync;
+        _shardedClient.SocketOpened += SetShardOfflineAsync;
+        _shardedClient.SocketClosed += SetShardOfflineAsync;
+        _shardedClient.Zombied += SetShardZombiedAsync;
+
         // Create bot configs on ready, if there isn't one already
         _shardedClient.Ready += _startup.LoadInitialStateAsync;
 
@@ -254,6 +266,13 @@ internal sealed class DiscordEventManager : IDiscordEventManager
 
     public void UnregisterStartupEvents()
     {
+        // Track the connection of each shard
+        _shardedClient.Ready -= SetShardOnlineAsync;
+        _shardedClient.Resumed -= SetShardOnlineAsync;
+        _shardedClient.SocketOpened -= SetShardOfflineAsync;
+        _shardedClient.SocketClosed -= SetShardOfflineAsync;
+        _shardedClient.Zombied -= SetShardZombiedAsync;
+
         // Create bot configs on ready, if there isn't one already
         _shardedClient.Ready -= _startup.LoadInitialStateAsync;
 
@@ -452,5 +471,40 @@ internal sealed class DiscordEventManager : IDiscordEventManager
         }
 
         #endregion Command Handler Events
+    }
+
+    /// <summary>
+    /// Signals that the shard has an active session.
+    /// </summary>
+    private Task SetShardOnlineAsync(DiscordClient client, ReadyEventArgs eventArgs)
+    {
+        _connectionMonitor.SetOnline(client.ShardId);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Signals that the shard doesn't have an active session.
+    /// </summary>
+    /// <remarks>An open socket only has an active session after the shard is ready or resumed.</remarks>
+    private Task SetShardOfflineAsync(DiscordClient client, SocketEventArgs eventArgs)
+    {
+        _connectionMonitor.SetOffline(client.ShardId);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc cref="SetShardOfflineAsync(DiscordClient, SocketEventArgs)" />
+    private Task SetShardOfflineAsync(DiscordClient client, SocketCloseEventArgs eventArgs)
+    {
+        _connectionMonitor.SetOffline(client.ShardId);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Signals that the connection of the shard is not responding.
+    /// </summary>
+    private Task SetShardZombiedAsync(DiscordClient client, ZombiedEventArgs eventArgs)
+    {
+        _connectionMonitor.SetZombied(client.ShardId);
+        return Task.CompletedTask;
     }
 }
