@@ -17,6 +17,11 @@ namespace AkkoCog.DangerousCommands.Diagnostics;
 [BotOwner]
 public sealed class DatabaseQueries : AkkoCommandModule
 {
+    /// <summary>
+    /// The maximum file size, in bytes, that Discord allows in servers with no boosts.
+    /// </summary>
+    private const int _maxFileSize = 10 * 1024 * 1024;
+
     private readonly QueryService _service;
 
     public DatabaseQueries(QueryService service)
@@ -78,7 +83,18 @@ public sealed class DatabaseQueries : AkkoCommandModule
 
         var queryResult = await result;
 
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(queryResult.ToTable()));
+        var file = Encoding.UTF8.GetBytes(queryResult.ToTable());
+
+        if (file.Length > _maxFileSize)
+        {
+            var embed = new SerializableDiscordEmbed()
+                .WithDescription(context.FormatLocalized("sqlselect_too_large", queryResult.Rows.Count, _maxFileSize / 1024 / 1024));
+
+            await context.RespondLocalizedAsync(embed, isError: true);
+            return;
+        }
+
+        using var stream = new MemoryStream(file);
 
         var message = new DiscordMessageBuilder()
             .WithContent(context.FormatLocalized("sqlselect_title", queryResult.Time.ToString("0.00"), queryResult.Rows.Count))

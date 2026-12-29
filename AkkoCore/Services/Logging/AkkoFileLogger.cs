@@ -43,7 +43,7 @@ public sealed class AkkoFileLogger : IFileLogger
             Directory.CreateDirectory(_directory);
 
         using var fileStream = new FileStream(
-            _directory + $"AkkoLog_{_time.ToString(TimeStampFormat, CultureInfo.InvariantCulture)}.txt",
+            Path.Combine(_directory, $"AkkoLog_{_time.ToString(TimeStampFormat, CultureInfo.InvariantCulture)}.txt"),
             FileMode.Create, FileAccess.ReadWrite, FileShare.Read,
             bufferSize: 4096, useAsync: true
         );

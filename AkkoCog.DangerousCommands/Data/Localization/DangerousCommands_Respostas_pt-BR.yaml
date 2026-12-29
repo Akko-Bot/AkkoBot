@@ -13,3 +13,4 @@ massunban_succeded: '{0} usuários foram desbanidos do servidor.'
 q_sql_query: executar essa instrução
 sqlexec_success: Instrução executada com sucesso em {0} ms. {1} linhas alteradas.
 sqlselect_title: Instrução executada com sucesso em {0} ms. {1} linhas retornadas.
+sqlselect_too_large: A instrução retornou {0} linhas, mas o resultado é maior que {1} MB e não pode ser enviado. Tente selecionar menos linhas ou colunas.

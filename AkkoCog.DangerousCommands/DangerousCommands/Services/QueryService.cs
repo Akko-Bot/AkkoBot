@@ -54,11 +54,14 @@ public sealed class QueryService
         // Open database connection for manual read
         using var scope = _scopeFactory.GetRequiredScopedService<AkkoDbContext>(out var db);
 
-        var connection = db.Database.GetDbConnection(); // Connections created by EF Core should not be disposed
+        // EF Core's own connection can't read arrays that contain null values
+        var connectionString = new NpgsqlConnectionStringBuilder(db.Database.GetConnectionString())
+        {
+            ArrayNullabilityMode = ArrayNullabilityMode.PerInstance
+        };
 
-        // Check if the connection is already open
-        if (connection.State is not System.Data.ConnectionState.Open)
-            await connection.OpenAsync();
+        await using var connection = new NpgsqlConnection(connectionString.ConnectionString);
+        await connection.OpenAsync();
 
         using var command = connection.CreateCommand();
         command.CommandText = query;
@@ -82,9 +85,6 @@ public sealed class QueryService
 
         clock.Stop();   // Stop counting query execution time.
 
-        // Close the database connection
-        await connection.CloseAsync();
-
         return new(columns, rows, clock.Elapsed.TotalMilliseconds);
     }
 
@@ -96,7 +96,7 @@ public sealed class QueryService
     private static string FormatValue(object value)
     {
         return (value is ICollection collection)
-            ? '{' + string.Join(", ", collection.Cast<object?>()) + '}'
+            ? '{' + string.Join(", ", collection.Cast<object?>().Select(x => x ?? "NULL")) + '}'
             : value.ToString() ?? string.Empty;
     }
 }
