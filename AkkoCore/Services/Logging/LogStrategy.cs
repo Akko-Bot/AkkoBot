@@ -1,3 +1,4 @@
+using AkkoCore.Extensions;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Globalization;
@@ -78,7 +79,7 @@ public static class LogFormat
         var message = (!logData.HasContext)
             ? logData.OptionalMessage
             : $"[Shard {logData.Client.ShardId}] {logData.OptionalMessage}\n\t" +
-                $"User: {logData.User.Username} [{logData.User.Id}]\n\t" +
+                $"User: {logData.User.GetFullname()} [{logData.User.Id}]\n\t" +
                 $"Server: {logData.Guild?.Name ?? "Private"} {((logData.Guild is null) ? string.Empty : "[" + logData.Guild.Id + "]")}\n\t" +
                 $"Channel: #{logData.Channel.Name ?? "Private"} [{logData.Channel.Id}]\n\t" +
                 $"Message: {logData.Message}";
@@ -116,7 +117,7 @@ public static class LogFormat
         var message = (!logData.HasContext)
             ? logData.OptionalMessage
             : $"[{logData.Client.ShardId}] {logData.OptionalMessage} | " +
-                $"{logData.User.Username}: {logData.Message} " +
+                $"{logData.User.GetFullname()}: {logData.Message} " +
                 $"| {logData.Guild?.Name ?? "Private"} | #{logData.Channel.Name ?? "Private"}";
 
         // Add exception

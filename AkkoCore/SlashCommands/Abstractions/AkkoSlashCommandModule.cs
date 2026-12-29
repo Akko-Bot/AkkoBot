@@ -36,7 +36,7 @@ public class AkkoSlashCommandModule : ApplicationCommandModule
         var mentionedUsers = (context.ResolvedUserMentions ?? Enumerable.Empty<DiscordUser>()) // Why is this null, wtf?
             .Append(context.User)
             .Distinct()
-            .Where(x => !dbCache.Users.TryGetValue(x.Id, out var dbUser) || !dbUser.Username.Equals(x.Username, StringComparison.Ordinal))
+            .Where(x => !dbCache.Users.TryGetValue(x.Id, out var dbUser) || dbUser.IsOutdated(x))
             .ToArray();
 
         await userService.SaveUsersAsync(mentionedUsers);

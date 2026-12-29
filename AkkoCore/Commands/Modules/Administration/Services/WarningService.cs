@@ -280,7 +280,7 @@ public sealed class WarningService
                 (infraction, dbUser) => infraction.AuthorId == dbUser.UserId,   // Predicate
                 (infraction, dbUser) => new                                     // Selector
                 {
-                    User = new DiscordUserEntity() { UserId = dbUser.UserId, Username = dbUser.Username },
+                    User = new DiscordUserEntity() { UserId = dbUser.UserId, Username = dbUser.Username, Discriminator = dbUser.Discriminator },
                     Infraction = infraction
                 }
             )
@@ -289,7 +289,7 @@ public sealed class WarningService
             .ToArrayAsyncLinqToDB();
 
         return infractions
-            .Select(x => (infractions.Select(y => y.User).FirstOrDefault(y => y.UserId == x.Infraction.AuthorId)?.Username ?? "Unknown", x.Infraction))
+            .Select(x => (GetAuthorName(server, x.Infraction.AuthorId, infractions.Select(y => y.User)), x.Infraction))
             .ToArray();
     }
 
@@ -311,7 +311,7 @@ public sealed class WarningService
                 (infraction, dbUser) => infraction.AuthorId == dbUser.UserId,   // Predicate
                 (infraction, dbUser) => new                                     // Selector
                 {
-                    User = new DiscordUserEntity() { UserId = dbUser.UserId, Username = dbUser.Username },
+                    User = new DiscordUserEntity() { UserId = dbUser.UserId, Username = dbUser.Username, Discriminator = dbUser.Discriminator },
                     Infraction = infraction
                 }
             )
@@ -320,7 +320,7 @@ public sealed class WarningService
             .ToArrayAsyncLinqToDB();
 
         return infractions
-            .Select(x => (infractions.Select(y => y.User).FirstOrDefault(y => y.UserId == x.Infraction.AuthorId)?.Username ?? "Unknown", x.Infraction))
+            .Select(x => (GetAuthorName(server, x.Infraction.AuthorId, infractions.Select(y => y.User)), x.Infraction))
             .ToArray();
     }
 
@@ -481,5 +481,19 @@ public sealed class WarningService
                     Type = PunishmentType.Ban
                 }
         };
+    }
+
+    /// <summary>
+    /// Gets the name of the user who issued an infraction.
+    /// </summary>
+    /// <param name="server">The Discord server the infraction is associated with.</param>
+    /// <param name="authorId">The ID of the user who issued the infraction.</param>
+    /// <param name="dbUsers">The users stored in the database.</param>
+    /// <returns>The name of the user, "Unknown" if they could not be found.</returns>
+    private string GetAuthorName(DiscordGuild server, ulong authorId, IEnumerable<DiscordUserEntity> dbUsers)
+    {
+        return (server.Members.TryGetValue(authorId, out var member))
+            ? member.GetFullname()
+            : dbUsers.FirstOrDefault(x => x.UserId == authorId)?.FullName ?? "Unknown";
     }
 }

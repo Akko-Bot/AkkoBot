@@ -28,6 +28,7 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
         ["bot.id"] = (context) => context.Client.CurrentUser.Id,
         ["bot.name"] = (context) => context.Client.CurrentUser.Username,
+        ["bot.fullname"] = (context) => context.Client.CurrentUser.GetFullname(),
         ["bot.mention"] = (context) => context.Client.CurrentUser.Mention,
         ["bot.creationdate"] = (context) => context.Client.CurrentUser.CreationTimestamp.ToDiscordTimestamp(TimestampFormat.ShortDateTime),
         ["bot.avatar"] = (context) => context.Client.CurrentUser.AvatarUrl,
@@ -73,6 +74,7 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
         ["user.id"] = (context) => context.User.Id,
         ["user.name"] = (context) => context.User.Username,
+        ["user.fullname"] = (context) => context.User.GetFullname(),
         ["user.nickname"] = (context) => context.Member?.DisplayName,
         ["user.mention"] = (context) => context.User.Mention,
         ["user.avatar"] = (context) => context.User.AvatarUrl,
@@ -105,7 +107,7 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
         /* Ban Template Placeholders - Only works on ban templates */
 
-        ["ban.mod"] = (context) => !context.Command!.Name.Equals("ban", StringComparison.InvariantCultureIgnoreCase) ? null : context.User.Username,
+        ["ban.mod"] = (context) => !context.Command!.Name.Equals("ban", StringComparison.InvariantCultureIgnoreCase) ? null : context.User.GetFullname(),
 
         ["ban.user"] = (context) =>
         {
@@ -118,7 +120,7 @@ public class CommandPlaceholders : IPlaceholderFormatter
 
             context.Guild.Members.TryGetValue(userId, out var user);
 
-            return user?.Username;
+            return user?.GetFullname();
         },
 
         ["ban.reason"] = (context) =>
