@@ -57,7 +57,7 @@ public void OtherMethod(int number)
 - Pull requests that add entries to the `GlobalSuppressions.cs` file with no justification **will not** be merged.
 
 ## Database Tests
-Some tests need a PostgreSQL server and are skipped by default. To run them, set the `AKKOBOT_TEST_DATABASE` environment variable to the connection string of a user that is allowed to create databases. The tests run in a temporary database, which is deleted afterwards.
+Some tests need PostgreSQL. They use the server from the bot's `credentials.yaml`, whose user must be allowed to create databases, and are skipped if that file does not exist. The tests run in a temporary database, which is deleted afterwards.
 
 ## Code Changes
 - All pull requests must be successfully built by the CI tests on the repository. Pull requests that fail on them **will not** be merged.

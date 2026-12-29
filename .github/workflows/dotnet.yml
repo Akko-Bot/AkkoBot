@@ -39,5 +39,16 @@ jobs:
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
+    # The database tests use the server from the bot's credentials file and are skipped without it.
+    # Only Linux runners support containers, so they are skipped on the other systems.
+    - name: Start database
+      if: runner.os == 'Linux'
+      run: |
+        docker run -d --name akkobot-db -e POSTGRES_PASSWORD=ci_password -p 127.0.0.1:5432:5432 docker.io/library/postgres:18-alpine
+        timeout 60 bash -c 'until docker exec akkobot-db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
+
+        config_dir=AkkoBot/bin/Debug/net11.0/Data/Config
+        mkdir -p "$config_dir"
+        printf 'database:\n  role: postgres\n  password: ci_password\n' > "$config_dir/credentials.yaml"
     - name: Test
       run: dotnet test --no-build --verbosity normal

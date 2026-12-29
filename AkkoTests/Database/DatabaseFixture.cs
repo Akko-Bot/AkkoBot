@@ -1,3 +1,5 @@
+using AkkoCore.Config;
+using AkkoCore.Config.Models;
 using AkkoCore.Services.Caching;
 using AkkoCore.Services.Database;
 using LinqToDB.EntityFrameworkCore;
@@ -11,7 +13,7 @@ using Xunit;
 namespace AkkoTests.Database;
 
 /// <summary>
-/// Provides a temporary database with all migrations applied.
+/// Provides a temporary database with all migrations applied, on the server the bot is configured to use.
 /// </summary>
 public sealed class DatabaseFixture : IAsyncLifetime
 {
@@ -23,13 +25,15 @@ public sealed class DatabaseFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         // The fixture is created even if all tests are skipped
-        if (string.IsNullOrWhiteSpace(DatabaseFactAttribute.ConnectionString))
+        if (DatabaseFactAttribute.CredentialsPath is null)
             return;
 
         LinqToDBForEFTools.Initialize();
 
-        // Never use the database from the connection string, as it may contain real data
-        var connectionString = new NpgsqlConnectionStringBuilder(DatabaseFactAttribute.ConnectionString)
+        var creds = new ConfigLoader().LoadConfig<Credentials>(DatabaseFactAttribute.CredentialsPath);
+
+        // Never use the bot's own database, as it contains real data
+        var connectionString = new NpgsqlConnectionStringBuilder(DbConnectionString.Get(creds))
         {
             Database = "akkobot_test_" + Guid.NewGuid().ToString("N")
         };
