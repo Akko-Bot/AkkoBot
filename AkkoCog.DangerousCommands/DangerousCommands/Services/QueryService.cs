@@ -1,6 +1,5 @@
 ﻿using AkkoCore.Commands.Attributes;
 using AkkoCore.Extensions;
-using AkkoCore.Models.Serializable.EmbedParts;
 using AkkoCore.Services.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +8,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace AkkoCog.DangerousCommands.DangerousCommands.Services;
@@ -47,12 +45,11 @@ public sealed class QueryService
     /// Runs a SELECT query on the database.
     /// </summary>
     /// <param name="query">The SQL query to be run.</param>
-    /// <returns>A collection of columns from the resulting query and time, in milliseconds, that it took to run.</returns>
+    /// <returns>The columns and rows from the resulting query and the time it took to run.</returns>
     /// <exception cref="PostgresException">Occurs when the query is invalid or when it tries to fetch data that does not exist.</exception>
-    public async Task<(IReadOnlyList<SerializableEmbedField>, double)> RunSelectQueryAsync(string query)
+    public async Task<QueryResult> RunSelectQueryAsync(string query)
     {
-        var result = new List<SerializableEmbedField>();
-        var fieldBuilders = new List<StringBuilder>();
+        var rows = new List<string[]>();
 
         // Open database connection for manual read
         using var scope = _scopeFactory.GetRequiredScopedService<AkkoDbContext>(out var db);
@@ -70,56 +67,36 @@ public sealed class QueryService
         using var reader = await command.ExecuteReaderAsync();
 
         // Get the column names
-        for (var column = 0; column < reader.FieldCount; column++)
-        {
-            result.Add(new(reader.GetName(column), string.Empty, true));
-            fieldBuilders.Add(new());
-        }
+        var columns = Enumerable.Range(0, reader.FieldCount)
+            .Select(reader.GetName)
+            .ToArray();
 
         // Get the row values
         while (await reader.ReadAsync())
         {
-            var row = 0;
-            var objs = new object[reader.FieldCount];
-            reader.GetValues(objs);
+            var values = new object[reader.FieldCount];
+            reader.GetValues(values);
 
-            if (objs.All(x => x is null))
-                continue;
-
-            while (row < reader.FieldCount)
-            {
-                if (objs[row] is not ICollection collection)
-                    fieldBuilders[row].AppendLine(objs[row].ToString());
-                else
-                {
-                    fieldBuilders[row].Append('{');
-
-                    foreach (var obj in collection)
-                        fieldBuilders[row].Append(obj.ToString() + ", ");
-
-                    if (collection.Count is not 0)
-                        fieldBuilders[row].Remove(fieldBuilders[row].Length - 2, 2);
-
-                    fieldBuilders[row].AppendLine("}");
-                }
-
-                row++;
-            }
+            rows.Add(values.Select(FormatValue).ToArray());
         }
 
         clock.Stop();   // Stop counting query execution time.
 
-        // Add row values to result fields
-        for (var counter = 0; counter < result.Count; counter++)
-        {
-            result[counter].Text = string.IsNullOrWhiteSpace(fieldBuilders[counter].ToString())
-                ? string.Empty
-                : fieldBuilders[counter].ToString();
-        }
-
         // Close the database connection
         await connection.CloseAsync();
 
-        return (result, clock.Elapsed.TotalMilliseconds);
+        return new(columns, rows, clock.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>
+    /// Converts a database value to text.
+    /// </summary>
+    /// <param name="value">The value to be converted.</param>
+    /// <returns>The text representation of the value.</returns>
+    private static string FormatValue(object value)
+    {
+        return (value is ICollection collection)
+            ? '{' + string.Join(", ", collection.Cast<object?>()) + '}'
+            : value.ToString() ?? string.Empty;
     }
 }

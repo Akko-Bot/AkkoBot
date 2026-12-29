@@ -6,11 +6,9 @@ using AkkoCore.Models.Serializable;
 using DSharpPlus.CommandsNext;
 using DSharpPlus.CommandsNext.Attributes;
 using DSharpPlus.Entities;
-using Kotz.Extensions;
 using Npgsql;
 using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -78,15 +76,12 @@ public sealed class DatabaseQueries : AkkoCommandModule
             return;
         }
 
-        var (fields, time) = await result;
+        var queryResult = await result;
 
-        var text = SerializableDiscordEmbed.DecomposeEmbedFields(fields)
-            .Replace("\r", string.Empty);
-
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text[..text.LastOccurrenceOf('\n', 2)]));    // Substring to remove the last row of empty values
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(queryResult.ToTable()));
 
         var message = new DiscordMessageBuilder()
-            .WithContent(context.FormatLocalized("sqlselect_title", time.ToString("0.00"), fields.FirstOrDefault()?.Text.Occurrences('\n') ?? 0))
+            .WithContent(context.FormatLocalized("sqlselect_title", queryResult.Time.ToString("0.00"), queryResult.Rows.Count))
             .AddFile("query_result.txt", stream);
 
         await context.Channel.SendMessageAsync(message);
