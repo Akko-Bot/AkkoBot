@@ -4,7 +4,6 @@ using AkkoBot.Discord.Events.Logging.Abstractions;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.EventArgs;
 using Microsoft.Extensions.Logging;
-using System.Diagnostics.CodeAnalysis;
 
 namespace AkkoBot.Discord.Events.Logging;
 
@@ -29,32 +28,32 @@ internal sealed class CommandLogger : ICommandLogger
     }
 
     /// <inheritdoc />
-    [SuppressMessage("Style", "CA2254:Template should be a static expression",
-        Justification = "The template does not change at runtime.")]
     public Task LogSuccessAsync(CommandsExtension cmdsExt, CommandExecutedEventArgs eventArgs)
     {
-        var logArguments = new CommandLogArguments(eventArgs.Context);
-
-        _logger.LogInformation(
-            _loggerLoader.LogMessageTemplate,
-            logArguments.GetLogArguments(_loggerLoader.LogMessageTemplate)
-        );
-
+        LogCommand(LogLevel.Information, new CommandLogArguments(eventArgs.Context));
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
-    [SuppressMessage("Style", "CA2254:Template should be a static expression",
-        Justification = "The template does not change at runtime.")]
     public Task LogErrorAsync(CommandsExtension cmdsExt, CommandErroredEventArgs eventArgs)
     {
-        var logArguments = new CommandLogArguments(eventArgs.Context, eventArgs.Exception);
-
-        _logger.LogError(
-            _loggerLoader.LogMessageTemplate,
-            logArguments.GetLogArguments(_loggerLoader.LogMessageTemplate)
-        );
-
+        LogCommand(LogLevel.Error, new CommandLogArguments(eventArgs.Context, eventArgs.Exception));
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Logs a command with the message template chosen by the user.
+    /// </summary>
+    /// <param name="logLevel">The severity of the log.</param>
+    /// <param name="logArguments">The arguments of the log.</param>
+    private void LogCommand(LogLevel logLevel, CommandLogArguments logArguments)
+    {
+        if (!_logger.IsEnabled(logLevel))
+            return;
+
+        // The template comes from the log settings, so it may have placeholders that don't exist.
+        // LogInformation and LogError match arguments by position, and the log is lost when one is missing.
+        var template = _loggerLoader.LogMessageTemplate;
+        _logger.Log(logLevel, default, logArguments.GetLogState(template), null, (_, _) => logArguments.Format(template));
     }
 }

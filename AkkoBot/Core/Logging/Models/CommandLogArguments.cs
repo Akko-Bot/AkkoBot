@@ -1,5 +1,6 @@
 using DSharpPlus.Clients;
 using DSharpPlus.Commands;
+using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -84,23 +85,40 @@ public sealed partial record CommandLogArguments
     }
 
     /// <summary>
-    /// Gets all log arguments for the specified message log template.
+    /// Gets the state of a log that uses the specified message log template.
     /// </summary>
     /// <param name="logTemplate">The message log template.</param>
-    /// <returns>A collection of values to be used in the template.</returns>
-    public object?[] GetLogArguments(string logTemplate)
+    /// <returns>The arguments used in the template, by name, and the template itself.</returns>
+    public IReadOnlyDictionary<string, object?> GetLogState(string logTemplate)
     {
-        var matches = _argumentRegex.Matches(logTemplate)
-            .Select(x => x.Groups[1].Value)
-            .ToArray();
+        var names = _argumentRegex.Matches(logTemplate)
+            .Select(x => x.Groups[1].Value);
 
-        return (matches.Length is 0)
-            ? Array.Empty<object?>()
-            : _classProperties
-                .IntersectBy(matches, x => x.Name)
-                .OrderBy(x => matches.IndexOf(x.Name))
-                .Select(x => x.GetValue(this))
-                .ToArray();
+        var state = _classProperties
+            .IntersectBy(names, x => x.Name)
+            .ToDictionary(x => x.Name, x => x.GetValue(this));
+
+        // Logging providers look for the template under this name.
+        state.Add("{OriginalFormat}", logTemplate);
+
+        return state;
+    }
+
+    /// <summary>
+    /// Replaces the placeholders of a message log template with the arguments they refer to.
+    /// </summary>
+    /// <param name="logTemplate">The message log template.</param>
+    /// <returns>The log message.</returns>
+    public string Format(string logTemplate)
+    {
+        var arguments = GetLogState(logTemplate);
+
+        return _argumentRegex.Replace(
+            logTemplate,
+            x => arguments.TryGetValue(x.Groups[1].Value, out var value)
+                ? Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty
+                : x.Value
+        );
     }
 
     /// <summary>

@@ -40,6 +40,12 @@ Release tags must match `VersionPrefix` in `Directory.Build.props`, without a pr
 
 `.editorconfig` and `CONTRIBUTING.md` define the code style. Don't change `.editorconfig` or suppress a rule to get a build to pass.
 
+## Non-pessimized Code
+
+Code should be non-pessimized: don't make the program do work it doesn't need to do, such as extra allocations, copies, conversions or lookups that a better-fitting type or signature would avoid.
+
+Existing code is not a constraint. If the new code would be more maintainable or more performant with parts of the old code changed or removed, change or remove them and update the callers, instead of bending the new code around what is already there. For example, if a method returns `IReadOnlyList<T>` and the new code needs key-value pairs, make it return `IReadOnlyDictionary<T, U>`, not `IReadOnlyList<KeyValuePair<T, U>>`.
+
 ## Code Comments
 
 In-line comments are for the *why*, not the *what* or the *how*: the *what* is already covered by a docstring (see `CONTRIBUTING.md`), and the *how* is already covered by the code itself. Reach for an in-line comment only to record a non-obvious reason: a hidden constraint, a workaround, a decision that would otherwise look arbitrary. This applies to all projects in the solution.

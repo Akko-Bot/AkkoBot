@@ -22,6 +22,7 @@ internal sealed class FakeDiscordApi(params HttpStatusCode[] failures) : HttpMes
         {
             _ when path.EndsWith("/users/@me", StringComparison.Ordinal) => """{ "id": "1", "username": "Akko", "discriminator": "0", "bot": true }""",
             _ when path.EndsWith("/applications/@me", StringComparison.Ordinal) => """{ "id": "1", "name": "Akko", "description": "", "owner": { "id": "2", "username": "Kotz", "discriminator": "0" } }""",
+            _ when path.EndsWith("/messages", StringComparison.Ordinal) => """{ "id": "40", "channel_id": "20", "type": 0, "content": "", "author": { "id": "1", "username": "Akko", "discriminator": "0", "bot": true } }""",
             _ => "[]"
         };
 
