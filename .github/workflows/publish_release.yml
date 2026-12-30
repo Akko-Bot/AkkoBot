@@ -1,0 +1,101 @@
+name: "Publish Release"
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # The binaries are versioned by Directory.Build.props and the release by the tag, so both must agree.
+  check_version:
+    name: "Check Version"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Compare the release tag with Directory.Build.props"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          props_version=$(sed -n 's|.*<VersionPrefix>\(.*\)</VersionPrefix>.*|\1|p' Directory.Build.props)
+
+          # 1.2.3.0 and 1.2.3 are the same version.
+          normalize() { sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.0$/\1/' <<< "$1"; }
+
+          if [[ -z "$props_version" || "$(normalize "$TAG")" != "$(normalize "$props_version")" ]]; then
+            echo "::error::Release tag '$TAG' does not match version '$props_version' in Directory.Build.props."
+            exit 1
+          fi
+
+  tests:
+    name: "Tests"
+    needs: check_version
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write # Required for CodeQL
+
+  publish_binaries:
+    name: "Publish Binaries (${{ matrix.rid }})"
+    needs: tests
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # Required for attaching files to the release
+    strategy:
+      matrix:
+        include:
+          - rid: win
+            os: windows-latest
+          - rid: linux
+            os: ubuntu-latest
+          - rid: osx
+            os: macos-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: "11.x"
+
+      - name: "Publish"
+        run: |
+          for arch in x64 arm64; do
+            dotnet publish ./AkkoApp/AkkoApp.csproj --self-contained -c Release -r "${{ matrix.rid }}-$arch" -o "build/AkkoBot_${{ matrix.rid }}-$arch"
+          done
+
+      - name: "Package"
+        run: |
+          mkdir zips
+          cd build
+          for dir in *; do
+            if [[ "$RUNNER_OS" == "Windows" ]]; then
+              7z a -tzip "../zips/$dir.zip" "$dir"
+            else
+              zip -r9 "../zips/$dir.zip" "$dir" # Preserves the executable permission
+            fi
+          done
+
+      - name: "Upload Packages To Github Release"
+        uses: "ncipollo/release-action@v1.21.0"
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          artifacts: "zips/*"
+          token: ${{ github.token }} # Provided by GitHub Actions, so there is no secret to configure.
+          tag: ${{ github.event.release.tag_name }}
+          omitBodyDuringUpdate: true
+          omitNameDuringUpdate: true

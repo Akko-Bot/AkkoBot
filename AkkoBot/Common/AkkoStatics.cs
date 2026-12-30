@@ -1,6 +1,6 @@
 using DSharpPlus.Entities;
 
-namespace AkkoBot;
+namespace AkkoBot.Common;
 
 /// <summary>
 /// Groups objects to be used across the entire project.

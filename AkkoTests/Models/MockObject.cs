@@ -1,4 +1,4 @@
-using AkkoBot.Commands.Attributes;
+using Kotz.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AkkoTests.Models;
@@ -8,8 +8,8 @@ namespace AkkoTests.Models;
 /// </summary>
 internal record MockObject(int Id, string Name);
 
-[CommandService<ITestModel>(ServiceLifetime.Singleton)]
+[Service<ITestModel>(ServiceLifetime.Singleton)]
 internal record MockSingleton(int Id, string Name) : ITestModel;
 
-[CommandService<IEmpty>(ServiceLifetime.Singleton)]
+[Service<IEmpty>(ServiceLifetime.Singleton)]
 internal record MockWrong(int Id, string Name) : ITestModel;

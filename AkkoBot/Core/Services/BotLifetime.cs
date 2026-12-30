@@ -7,17 +7,12 @@ namespace AkkoBot.Core.Services;
 /// Manages the shutdown of a <see cref="Bot"/>.
 /// </summary>
 [Service<IBotLifetime>(ServiceLifetime.Singleton)]
-internal sealed class BotLifetime : IBotLifetime, IDisposable
+internal sealed class BotLifetime : IBotLifetime
 {
-    private CancellationTokenSource _restartTokenSource = new();
     private readonly IHostApplicationLifetime _lifetime;
 
     /// <inheritdoc />
     public bool IsRestarting { get; private set; }
-
-    /// <inheritdoc />
-    public CancellationToken StopToken
-        => _restartTokenSource.Token;
 
     /// <summary>
     /// Manages the shutdown of a <see cref="Bot"/>.
@@ -30,21 +25,13 @@ internal sealed class BotLifetime : IBotLifetime, IDisposable
     public void StopApplication()
     {
         IsRestarting = false;
-        _restartTokenSource.Cancel();
         _lifetime.StopApplication();
     }
 
     /// <inheritdoc />
     public void RestartApplication()
     {
-        using var oldToken = _restartTokenSource;
-        _restartTokenSource = new();
         IsRestarting = true;
-
-        oldToken.Cancel();
+        _lifetime.StopApplication();
     }
-
-    /// <inheritdoc />
-    public void Dispose()
-        => _restartTokenSource.Dispose();
 }

@@ -1,4 +1,5 @@
-using DSharpPlus.Commands.Trees;
+using DSharpPlus.Clients;
+using DSharpPlus.Commands;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -72,7 +73,7 @@ public sealed partial record CommandLogArguments
     /// <param name="context">The context the bot command.</param>
     public CommandLogArguments(CommandContext context)
     {
-        ShardId = context.Client.ShardId;
+        ShardId = GetShardId(context);
         Username = context.User.Username;
         UserId = context.User.Id;
         GuildName = context.Guild?.Name ?? "Private";
@@ -100,6 +101,19 @@ public sealed partial record CommandLogArguments
                 .OrderBy(x => matches.IndexOf(x.Name))
                 .Select(x => x.GetValue(this))
                 .ToArray();
+    }
+
+    /// <summary>
+    /// Gets the Id of the shard that received the command.
+    /// </summary>
+    /// <param name="context">The command context.</param>
+    /// <returns>The shard Id.</returns>
+    private static int GetShardId(CommandContext context)
+    {
+        // Direct messages are always sent to the first shard.
+        return (context.Guild is null)
+            ? 0
+            : DSharpPlus.Utilities.GetShardId(context.Guild.Id, context.ServiceProvider.GetRequiredService<IShardOrchestrator>().TotalShardCount);
     }
 
     [GeneratedRegex(@"{(\w+)}", RegexOptions.IgnoreCase)]

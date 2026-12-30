@@ -14,7 +14,7 @@ internal sealed class MockCollectionTestData
         .Select(x => new MockObject(x, char.ConvertFromUtf32(65 + x)))
         .ToArray();
 
-    private static readonly MockObject[] _collectionWithNull = Enumerable.Range(0, 10)
+    private static readonly MockObject?[] _collectionWithNull = Enumerable.Range(0, 10)
         .Select(x => (x is 4 or 7) ? null : new MockObject(x, char.ConvertFromUtf32(65 + x)))
         .ToArray();
 
@@ -32,7 +32,7 @@ internal sealed class MockCollectionTestData
     /// Represents a null collection.
     /// </summary>
     /// <value><see langword="null"/></value>
-    public static IEnumerable<object[]> NullCollection { get; } = new object[][] { new object[] { null } };
+    public static IEnumerable<object?[]> NullCollection { get; } = new object?[][] { new object?[] { null } };
 
     /// <summary>
     /// Represents an empty collection.

@@ -6,15 +6,9 @@ namespace AkkoBot.Core.Services.Abstractions;
 public interface IBotLifetime
 {
     /// <summary>
-    /// Determines whether the bot should be restarted when
-    /// <see cref="StopToken"/> is cancelled.
+    /// Determines whether the bot should be started again after it stops.
     /// </summary>
     bool IsRestarting { get; }
-
-    /// <summary>
-    /// The cancellation token for when the bot should stop running.
-    /// </summary>
-    CancellationToken StopToken { get; }
 
     /// <summary>
     /// Terminates the bot.

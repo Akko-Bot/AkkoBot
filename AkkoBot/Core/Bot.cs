@@ -1,16 +1,7 @@
-using AkkoBot.Core.Config.Models;
 using AkkoBot.Core.Services.Abstractions;
-using AkkoBot.Discord.Events.Logging.Abstractions;
 using DSharpPlus;
-using DSharpPlus.Commands;
-using DSharpPlus.Commands.Processors;
-using DSharpPlus.Commands.Processors.MessageCommands;
-using DSharpPlus.Commands.Processors.SlashCommands;
-using DSharpPlus.Commands.Processors.TextCommands;
-using DSharpPlus.Commands.Processors.UserCommands;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System.Reflection;
 
 namespace AkkoBot.Core;
 
@@ -19,83 +10,103 @@ namespace AkkoBot.Core;
 /// </summary>
 public sealed class Bot : BackgroundService
 {
-    private readonly DiscordConfiguration _clientConfig;
-    private readonly CommandsConfiguration _cmdExtConfig;
-    private readonly ICommandLogger _cmdLogger;
+    private static readonly TimeSpan _connectionCheckInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _maxOfflineTime = TimeSpan.FromMinutes(5);
+    private readonly DiscordClient _client;
     private readonly IBotLifetime _lifetime;
     private readonly ILogger<Bot> _logger;
+    private readonly TimeProvider _timeProvider;
 
     /// <summary>
     /// Represents a bot that connects to Discord.
     /// </summary>
-    /// <param name="creds">The bot credentials.</param>
-    /// <param name="botConfig">The bot settings.</param>
-    /// <param name="cmdLogger">The bot logger service.</param>
+    /// <param name="client">The Discord client.</param>
     /// <param name="lifetime">The bot lifetime.</param>
     /// <param name="logger">The host logger.</param>
-    /// <param name="loggerFactory">The host logger factory.</param>
-    /// <param name="serviceProvider">The host IoC container.</param>
-    public Bot(Credentials creds, BotConfig botConfig, ICommandLogger cmdLogger, IBotLifetime lifetime, ILogger<Bot> logger, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
+    /// <param name="timeProvider">The time provider.</param>
+    public Bot(DiscordClient client, IBotLifetime lifetime, ILogger<Bot> logger, TimeProvider timeProvider)
     {
-        _clientConfig = new DiscordConfiguration()
-        {
-            Intents = DiscordIntents.All,                   // Sign up for all intents. Forgetting to enable them on the developer portal will throw an exception!
-            Token = creds.Token,                            // Sets the bot token
-            TokenType = TokenType.Bot,                      // Defines the type of token; User = 0, Bot = 1, Bearer = 2
-            AutoReconnect = true,                           // Sets whether the bot should automatically reconnect in case it disconnects
-            ReconnectIndefinitely = false,                  // Sets whether the bot should attempt to reconnect indefinitely
-            MessageCacheSize = botConfig.MessageSizeCache,  // Defines how many messages should be cached per DiscordClient
-            LoggerFactory = loggerFactory                   // Overrides D#+ default logger with my own
-        };
-
-        _cmdExtConfig = new CommandsConfiguration()
-        {
-            DebugGuildId = (botConfig.DebugGuildId is 0) ? null : botConfig.DebugGuildId,
-            UseDefaultCommandErrorHandler = true,
-            ServiceProvider = serviceProvider
-        };
-        _cmdLogger = cmdLogger;
+        _client = client;
         _lifetime = lifetime;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
-    protected override async Task ExecuteAsync(CancellationToken cToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var assembly = Assembly.GetExecutingAssembly();
+        _logger.LogInformation("Starting AkkoBot v{Version}", AkkoConstants.BotVersion);
 
-        do
+        try
         {
-            var client = new DiscordShardedClient(_clientConfig);
-            await client.UseCommandsAsync(_cmdExtConfig);
-            var processors = new ICommandProcessor[]
-            {
-                new TextCommandProcessor(),
-                new SlashCommandProcessor(),
-                new UserCommandProcessor(),
-                new MessageCommandProcessor()
-            };
+            await _client.ConnectAsync().WaitAsync(stoppingToken);
+            await WaitUntilOfflineAsync(stoppingToken);
 
-            foreach (var (_, cmdsExtension) in await client.UseCommandsAsync(_cmdExtConfig))
-            {
-                cmdsExtension.CommandExecuted += _cmdLogger.LogSuccessAsync;
-                cmdsExtension.CommandErrored += _cmdLogger.LogErrorAsync;
-
-                await cmdsExtension.AddProcessorsAsync(processors);
-                cmdsExtension.AddCommands(assembly);
-            }
-
-            _logger.LogInformation("Starting AkkoBot v{Version}", AkkoConstants.BotVersion);
-
-            await client.StartAsync();
-            await Task.WhenAny(
-                Task.Delay(Timeout.Infinite, _lifetime.StopToken),
-                Task.Delay(Timeout.Infinite, cToken)
-            );
-
-            if (_lifetime.IsRestarting && !cToken.IsCancellationRequested)
+            _logger.LogCritical("The bot has been offline for {Time}. Shutting down.", _maxOfflineTime);
+            StopWithError();
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            if (_lifetime.IsRestarting)
                 _logger.LogInformation("Application is restarting...");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogCritical(ex, "The bot could not connect to Discord. Shutting down.");
+            StopWithError();
+        }
+        finally
+        {
+            DisposeClient();
+        }
+    }
 
-        } while (_lifetime.IsRestarting && !cToken.IsCancellationRequested);
+    /// <summary>
+    /// Stops the application and reports to the operating system that it failed.
+    /// </summary>
+    private void StopWithError()
+    {
+        Environment.ExitCode = 1;
+        _lifetime.StopApplication();
+    }
+
+    /// <summary>
+    /// Waits until the bot has been disconnected from Discord for longer than it is allowed to.
+    /// </summary>
+    /// <param name="cToken">The cancellation token.</param>
+    /// <remarks>
+    /// DSharpPlus reconnects by itself, but it silently gives up when Discord rejects the connection
+    /// (due to disallowed intents, for example). This prevents the bot from running while offline.
+    /// </remarks>
+    /// <exception cref="OperationCanceledException">Occurs when <paramref name="cToken"/> is cancelled.</exception>
+    private async Task WaitUntilOfflineAsync(CancellationToken cToken)
+    {
+        using var timer = new PeriodicTimer(_connectionCheckInterval, _timeProvider);
+        var lastOnline = _timeProvider.GetTimestamp();
+
+        while (_timeProvider.GetElapsedTime(lastOnline) < _maxOfflineTime)
+        {
+            await timer.WaitForNextTickAsync(cToken);
+
+            if (_client.AllShardsConnected)
+                lastOnline = _timeProvider.GetTimestamp();
+        }
+    }
+
+    /// <summary>
+    /// Disconnects and disposes the Discord client.
+    /// </summary>
+    private void DisposeClient()
+    {
+        // The client throws if it's disposed while offline. The host would dispose it anyway,
+        // but then the exception would prevent the application from exiting or restarting.
+        try
+        {
+            _client.Dispose();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "The Discord client was not connected when it was disposed.");
+        }
     }
 }

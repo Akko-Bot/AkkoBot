@@ -1,6 +1,5 @@
 using AkkoBot.Core.Services.Abstractions;
-using DSharpPlus.Commands.Trees;
-using DSharpPlus.Commands.Trees.Attributes;
+using DSharpPlus.Commands;
 
 namespace AkkoBot.Discord.Commands.Modules.Basic;
 
@@ -20,7 +19,7 @@ internal sealed class BasicCommands
 
     [Command("ping")]
     public static async Task PingAsync(CommandContext context)
-        => await context.RespondAsync($"{context.Client.Ping} ms");
+        => await context.RespondAsync($"{context.Client.GetConnectionLatency(context.Guild?.Id ?? 0).TotalMilliseconds:0} ms");
 
     [Command("say")]
     public static async Task SayAsync(CommandContext context, string message)
@@ -31,16 +30,16 @@ internal sealed class BasicCommands
         => throw new InvalidOperationException("This is a command that failed.");
 
     [Command("die")]
-    public async Task DieAsync(CommandContext context)
+    public Task DieAsync(CommandContext _)
     {
-        await context.Client.DisconnectAsync();
         _restartState.StopApplication();
+        return Task.CompletedTask;
     }
 
     [Command("restart")]
-    public async Task RestartAsync(CommandContext context)
+    public Task RestartAsync(CommandContext _)
     {
-        await context.Client.DisconnectAsync();
         _restartState.RestartApplication();
+        return Task.CompletedTask;
     }
 }

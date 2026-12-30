@@ -1,3 +1,4 @@
+root = true
 
 [*]
 charset = utf-8
@@ -8,13 +9,65 @@ indent_style = space
 indent_size = 4  # A property with the same name was updated with a value 2 in a section [{*.yaml,*.yml}]
 
 [{*.yaml,*.yml}]
-indent_style = space
 indent_size = 2  # A property with the same name was updated with a value 4 in a section [*]; with a value 4 in a section [*.{appxmanifest,asax,ascx,aspx,axaml,build,cg,cginc,compute,cs,cshtml,dtd,hlsl,hlsli,hlslinc,master,nuspec,paml,razor,resw,resx,skin,usf,ush,vb,xaml,xamlx,xoml,xsd}]
 
 [*.{appxmanifest,asax,ascx,aspx,axaml,build,cg,cginc,compute,cs,cshtml,dtd,hlsl,hlsli,hlslinc,master,nuspec,paml,razor,resw,resx,skin,usf,ush,vb,xaml,xamlx,xoml,xsd}]
-indent_style = space
-indent_size = 4  # A property with the same name was updated with a value 2 in a section [{*.yaml,*.yml}]
 tab_width = 4
+
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+dotnet_style_prefer_simplified_boolean_expressions = true:suggestion
+dotnet_style_explicit_tuple_names = true:suggestion
+dotnet_style_prefer_inferred_tuple_names = true:suggestion
+dotnet_style_prefer_inferred_anonymous_type_member_names = true:suggestion
+dotnet_style_prefer_compound_assignment = true:suggestion
+dotnet_style_prefer_simplified_interpolation = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+dotnet_style_namespace_match_folder = true:suggestion
+dotnet_style_readonly_field = true:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_predefined_type_for_member_access = true:warning
+dotnet_style_allow_multiple_blank_lines_experimental = false:silent
+dotnet_style_allow_statement_immediately_after_block_experimental = false:silent
+dotnet_style_parentheses_in_other_operators = never_if_unnecessary:silent
+dotnet_style_qualification_for_field = false:silent
+dotnet_style_qualification_for_property = false:silent
+dotnet_style_qualification_for_method = false:silent
+dotnet_style_qualification_for_event = false:silent
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1509.severity = error
+dotnet_diagnostic.CA1000.severity = suggestion
+dotnet_diagnostic.CA1001.severity = error
+dotnet_diagnostic.CA1005.severity = none
+dotnet_diagnostic.CA1008.severity = suggestion
+dotnet_diagnostic.CA1010.severity = suggestion
+dotnet_diagnostic.CA1031.severity = silent
+dotnet_diagnostic.CA1050.severity = error
+dotnet_diagnostic.CA1051.severity = error
+dotnet_diagnostic.CA1069.severity = suggestion
+dotnet_diagnostic.CA1724.severity = error
+dotnet_diagnostic.CA1826.severity = warning
+dotnet_diagnostic.CA1827.severity = warning
+dotnet_diagnostic.CA1828.severity = warning
+dotnet_diagnostic.CA1829.severity = warning
+dotnet_diagnostic.CA1830.severity = warning
+dotnet_diagnostic.CA1832.severity = warning
+dotnet_diagnostic.CA1833.severity = warning
+dotnet_diagnostic.CA1842.severity = warning
+dotnet_diagnostic.CA1843.severity = warning
+dotnet_diagnostic.CA1836.severity = warning
+dotnet_diagnostic.CA1839.severity = warning
+dotnet_diagnostic.CA1840.severity = warning
+dotnet_diagnostic.CA1846.severity = warning
+dotnet_diagnostic.CA1848.severity = suggestion
+dotnet_diagnostic.CA1852.severity = suggestion
+dotnet_diagnostic.CA2012.severity = warning
+dotnet_diagnostic.CA2019.severity = warning
+dotnet_diagnostic.CA2211.severity = warning
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1725.severity = suggestion
 
 [*.cs]
 
@@ -42,7 +95,8 @@ dotnet_style_parentheses_in_other_operators = never_if_unnecessary
 dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:warning
 
 # Modifier preferences
-dotnet_style_require_accessibility_modifiers = always:error
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_diagnostics.IDE0040.severity = warning
 
 # Expression-level preferences
 dotnet_style_coalesce_expression = true
@@ -79,49 +133,49 @@ dotnet_style_allow_statement_immediately_after_block_experimental = false
 #### C# Coding Conventions ####
 
 # var preferences
-csharp_style_var_elsewhere = true:error
-csharp_style_var_for_built_in_types = true:error
-csharp_style_var_when_type_is_apparent = true:error
+csharp_style_var_elsewhere = true:warning
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
 
 # Expression-bodied members
 csharp_style_expression_bodied_accessors = true:suggestion
 csharp_style_expression_bodied_constructors = when_on_single_line:suggestion
 csharp_style_expression_bodied_indexers = true:suggestion
-csharp_style_expression_bodied_lambdas = true:suggestion
+csharp_style_expression_bodied_lambdas = when_on_single_line:suggestion
 csharp_style_expression_bodied_local_functions = true:suggestion
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 csharp_style_expression_bodied_operators = when_on_single_line:suggestion
 csharp_style_expression_bodied_properties = true:suggestion
 
 # Pattern matching preferences
-csharp_style_pattern_matching_over_as_with_null_check = true:error
-csharp_style_pattern_matching_over_is_with_cast_check = true:error
-csharp_style_prefer_not_pattern = true:error
+csharp_style_pattern_matching_over_as_with_null_check = true:warning
+csharp_style_pattern_matching_over_is_with_cast_check = true:warning
+csharp_style_prefer_not_pattern = true:warning
 csharp_style_prefer_pattern_matching = true:suggestion
-csharp_style_prefer_switch_expression = true
+csharp_style_prefer_switch_expression = true:suggestion
 
 # Null-checking preferences
-csharp_style_conditional_delegate_call = true:error
+csharp_style_conditional_delegate_call = true:warning
 
 # Modifier preferences
-csharp_prefer_static_local_function = true
+csharp_prefer_static_local_function = true:suggestion
 csharp_preferred_modifier_order = public, private, protected, internal, static, extern, new, virtual, abstract, sealed, override, readonly, unsafe, volatile, async
 
 # Code-block preferences
 csharp_prefer_braces = when_multiline:suggestion
-csharp_prefer_simple_using_statement = true
+csharp_prefer_simple_using_statement = true:suggestion
 
 # Expression-level preferences
-csharp_prefer_simple_default_expression = true
-csharp_style_deconstructed_variable_declaration = true
-csharp_style_implicit_object_creation_when_type_is_apparent = true:error
+csharp_prefer_simple_default_expression = true:suggestion
+csharp_style_deconstructed_variable_declaration = true:suggestion
+csharp_style_implicit_object_creation_when_type_is_apparent = true:warning
 csharp_style_inlined_variable_declaration = true:warning
 csharp_style_pattern_local_over_anonymous_function = true
-csharp_style_prefer_index_operator = true
-csharp_style_prefer_range_operator = true
+csharp_style_prefer_index_operator = true:suggestion
+csharp_style_prefer_range_operator = true:suggestion
 csharp_style_throw_expression = true:error
 csharp_style_unused_value_assignment_preference = discard_variable:warning
-csharp_style_unused_value_expression_statement_preference = discard_variable
+csharp_style_unused_value_expression_statement_preference = discard_variable:silent
 
 # 'using' directive preferences
 csharp_using_directive_placement = outside_namespace:error
@@ -130,9 +184,9 @@ csharp_using_directive_placement = outside_namespace:error
 csharp_style_namespace_declarations = file_scoped:error
 
 # New line preferences
-csharp_style_allow_blank_line_after_colon_in_constructor_initializer_experimental = true
-csharp_style_allow_blank_lines_between_consecutive_braces_experimental = false
-csharp_style_allow_embedded_statements_on_same_line_experimental = true
+csharp_style_allow_blank_line_after_colon_in_constructor_initializer_experimental = true:silent
+csharp_style_allow_blank_lines_between_consecutive_braces_experimental = false:silent
+csharp_style_allow_embedded_statements_on_same_line_experimental = true:silent
 
 
 #### C# Formatting Rules ####
@@ -189,40 +243,40 @@ csharp_preserve_single_line_statements = true
 dotnet_naming_rule.class_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.class_should_be_pascal_case.severity = error
 dotnet_naming_rule.class_should_be_pascal_case.symbols = class
-dotnet_naming_rule.class_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.class_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.struct_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.struct_should_be_pascal_case.severity = error
 dotnet_naming_rule.struct_should_be_pascal_case.symbols = struct
-dotnet_naming_rule.struct_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.struct_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.interface_should_be_begins_with_i.import_to_resharper = as_predefined
 dotnet_naming_rule.interface_should_be_begins_with_i.severity = error
 dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
-dotnet_naming_rule.interface_should_be_begins_with_i.style = begins_with_i
+dotnet_naming_rule.interface_should_be_begins_with_i.style = i_upper_camel_case_style
 
 dotnet_naming_rule.types_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.types_should_be_pascal_case.severity = error
 dotnet_naming_rule.types_should_be_pascal_case.symbols = types
-dotnet_naming_rule.types_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.types_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.enum_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.enum_should_be_pascal_case.severity = error
 dotnet_naming_rule.enum_should_be_pascal_case.symbols = enum
-dotnet_naming_rule.enum_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.enum_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.property_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.property_should_be_pascal_case.severity = error
 dotnet_naming_rule.property_should_be_pascal_case.symbols = property
-dotnet_naming_rule.property_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.property_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.method_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.method_should_be_pascal_case.severity = error
 dotnet_naming_rule.method_should_be_pascal_case.symbols = method
-dotnet_naming_rule.method_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.method_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.async_method_should_be_ends_with_async.import_to_resharper = as_predefined
-dotnet_naming_rule.async_method_should_be_ends_with_async.severity = error
+dotnet_naming_rule.async_method_should_be_ends_with_async.severity = warning
 dotnet_naming_rule.async_method_should_be_ends_with_async.symbols = async_method
 dotnet_naming_rule.async_method_should_be_ends_with_async.style = ends_with_async
 
@@ -234,17 +288,17 @@ dotnet_naming_rule.private_field_should_be_begins_with_underscore.style = begins
 dotnet_naming_rule.non_field_members_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = error
 dotnet_naming_rule.non_field_members_should_be_pascal_case.symbols = non_field_members
-dotnet_naming_rule.non_field_members_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.non_field_members_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.local_variable_should_be_camel_case.import_to_resharper = as_predefined
 dotnet_naming_rule.local_variable_should_be_camel_case.severity = error
 dotnet_naming_rule.local_variable_should_be_camel_case.symbols = local_variable
-dotnet_naming_rule.local_variable_should_be_camel_case.style = camel_case
+dotnet_naming_rule.local_variable_should_be_camel_case.style = lower_camel_case_style_1
 
 dotnet_naming_rule.public_anything_should_be_pascal_case.import_to_resharper = as_predefined
 dotnet_naming_rule.public_anything_should_be_pascal_case.severity = error
 dotnet_naming_rule.public_anything_should_be_pascal_case.symbols = public_anything
-dotnet_naming_rule.public_anything_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.public_anything_should_be_pascal_case.style = upper_camel_case_style
 
 dotnet_naming_rule.constants_rule.import_to_resharper = as_predefined
 dotnet_naming_rule.constants_rule.severity = error
@@ -288,7 +342,7 @@ dotnet_naming_rule.parameters_rule.symbols = parameters_symbols
 
 dotnet_naming_rule.private_constants_rule.import_to_resharper = as_predefined
 dotnet_naming_rule.private_constants_rule.severity = error
-dotnet_naming_rule.private_constants_rule.style = lower_camel_case_style
+dotnet_naming_rule.private_constants_rule.style = begins_with_underscore
 dotnet_naming_rule.private_constants_rule.symbols = private_constants_symbols
 
 dotnet_naming_rule.private_instance_fields_rule.import_to_resharper = as_predefined
@@ -298,12 +352,12 @@ dotnet_naming_rule.private_instance_fields_rule.symbols = private_instance_field
 
 dotnet_naming_rule.private_static_fields_rule.import_to_resharper = as_predefined
 dotnet_naming_rule.private_static_fields_rule.severity = error
-dotnet_naming_rule.private_static_fields_rule.style = lower_camel_case_style
+dotnet_naming_rule.private_static_fields_rule.style = begins_with_underscore
 dotnet_naming_rule.private_static_fields_rule.symbols = private_static_fields_symbols
 
 dotnet_naming_rule.private_static_readonly_rule.import_to_resharper = as_predefined
 dotnet_naming_rule.private_static_readonly_rule.severity = error
-dotnet_naming_rule.private_static_readonly_rule.style = lower_camel_case_style
+dotnet_naming_rule.private_static_readonly_rule.style = begins_with_underscore
 dotnet_naming_rule.private_static_readonly_rule.symbols = private_static_readonly_symbols
 
 dotnet_naming_rule.property_rule.import_to_resharper = as_predefined
@@ -318,7 +372,7 @@ dotnet_naming_rule.public_fields_rule.symbols = public_fields_symbols
 
 dotnet_naming_rule.public_fields_rule.import_to_resharper = as_predefined
 dotnet_naming_rule.public_fields_rule.severity = error
-dotnet_naming_rule.public_fields_rule.style = camel_case
+dotnet_naming_rule.public_fields_rule.style = lower_camel_case_style_1
 dotnet_naming_rule.public_fields_rule.symbols = protected_fields_symbols
 
 dotnet_naming_rule.static_readonly_rule.import_to_resharper = as_predefined
@@ -482,19 +536,87 @@ dotnet_naming_symbols.type_parameters_symbols.applicable_accessibilities = *
 dotnet_naming_symbols.type_parameters_symbols.applicable_kinds = type_parameter
 
 
-#### Visual Studio Specific Rules ####
+#### Style Rules ####
 
-# CA1822: Mark members as static
-dotnet_diagnostic.CA1822.severity = none
+csharp_style_prefer_method_group_conversion = true:silent
+csharp_style_prefer_top_level_statements = false:suggestion
+csharp_style_prefer_primary_constructors = false:warning
+csharp_style_prefer_null_check_over_type_check = true:suggestion
+csharp_style_prefer_local_over_anonymous_function = true:suggestion
+csharp_style_prefer_tuple_swap = true:suggestion
+csharp_style_prefer_utf8_string_literals = true:suggestion
+csharp_style_prefer_readonly_struct = true:suggestion
+csharp_style_prefer_readonly_struct_member = true:suggestion
+csharp_style_allow_blank_line_after_token_in_conditional_expression_experimental = true:silent
+csharp_style_allow_blank_line_after_token_in_arrow_expression_clause_experimental = true:silent
+csharp_style_prefer_extended_property_pattern = true:warning
+dotnet_diagnostic.CA1311.severity = suggestion
+dotnet_diagnostic.CA1507.severity = warning
+dotnet_diagnostic.IDE0047.severity = none
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0076.severity = error
+dotnet_diagnostic.IDE0077.severity = error
+dotnet_diagnostic.IDE0043.severity = warning
+dotnet_diagnostic.CA1070.severity = error
+dotnet_diagnostic.CA1200.severity = suggestion
+dotnet_diagnostic.CA1805.severity = suggestion
+dotnet_diagnostic.CA1825.severity = warning
+dotnet_diagnostic.IDE0009.severity = suggestion
+dotnet_diagnostic.IDE0016.severity = suggestion
+dotnet_diagnostic.IDE0017.severity = suggestion
+dotnet_diagnostic.IDE0018.severity = suggestion
+dotnet_diagnostic.IDE0019.severity = suggestion
+dotnet_diagnostic.IDE0020.severity = suggestion
+dotnet_diagnostic.IDE0028.severity = suggestion
+dotnet_diagnostic.IDE0029.severity = suggestion
+dotnet_diagnostic.IDE0030.severity = suggestion
+dotnet_diagnostic.IDE0031.severity = suggestion
+dotnet_diagnostic.IDE0032.severity = suggestion
+dotnet_diagnostic.IDE0034.severity = suggestion
+dotnet_diagnostic.IDE0039.severity = suggestion
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0041.severity = suggestion
+dotnet_diagnostic.IDE0044.severity = suggestion
+dotnet_diagnostic.IDE0045.severity = suggestion
+dotnet_diagnostic.IDE0046.severity = suggestion
+dotnet_diagnostic.IDE0048.severity = suggestion
+dotnet_diagnostic.IDE0053.severity = suggestion
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0062.severity = suggestion
+dotnet_diagnostic.IDE0063.severity = suggestion
+dotnet_diagnostic.IDE0071.severity = suggestion
+dotnet_diagnostic.IDE0082.severity = warning
+dotnet_diagnostic.IDE0080.severity = suggestion
+dotnet_diagnostic.IDE0130.severity = warning
+dotnet_diagnostic.IDE0120.severity = suggestion
+dotnet_diagnostic.IDE0100.severity = warning
+dotnet_diagnostic.IDE0150.severity = suggestion
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_diagnostic.IDE0170.severity = suggestion
+dotnet_diagnostic.IDE0180.severity = suggestion
+dotnet_diagnostic.IDE0200.severity = suggestion
+dotnet_diagnostic.IDE0211.severity = suggestion
+dotnet_diagnostic.IDE0230.severity = suggestion
+dotnet_diagnostic.IDE0240.severity = suggestion
+dotnet_diagnostic.IDE0241.severity = suggestion
+dotnet_diagnostic.IDE0251.severity = suggestion
+dotnet_diagnostic.IDE0250.severity = suggestion
+dotnet_diagnostic.IDE0260.severity = suggestion
+dotnet_diagnostic.IDE0270.severity = suggestion
+dotnet_diagnostic.IDE0280.severity = warning
+dotnet_diagnostic.IDE1005.severity = suggestion
+dotnet_diagnostic.IDE1006.severity = warning
 
 # IDE0004: Cast is redundant
 dotnet_diagnostic.IDE0004.severity = error
 
-# IDE0058: Expression value is never used
-dotnet_diagnostic.IDE0058.severity = none
-
 # IDE0011: Add braces to 'if'/'else' statement
 dotnet_diagnostic.IDE0011.severity = none
+
+# IDE0058: Expression value is never used
+dotnet_diagnostic.IDE0058.severity = none
 
 # Use primary constructor
 dotnet_diagnostic.IDE0290.severity = none
@@ -582,14 +704,16 @@ resharper_blank_lines_inside_region = 1
 resharper_blank_lines_inside_type = 0
 resharper_blank_line_after_pi = true
 resharper_braces_for_dowhile = required
-resharper_braces_for_fixed = required
+resharper_braces_for_fixed = required_for_multiline
 resharper_braces_for_for = required_for_multiline
 resharper_braces_for_foreach = required_for_multiline
 resharper_braces_for_ifelse = required_for_multiline
-resharper_braces_for_lock = required
-resharper_braces_for_using = required
+resharper_braces_for_lock = required_for_multiline
+resharper_braces_for_using = required_for_multiline
 resharper_braces_for_while = required_for_multiline
 resharper_braces_redundant = true
+resharper_builtin_type_apply_to_native_integer = true
+resharper_csharp_empty_block_style = together_same_line
 resharper_break_template_declaration = line_break
 resharper_can_use_global_alias = false
 resharper_configure_await_analysis_mode = disabled
@@ -687,7 +811,7 @@ resharper_indent_typearg_angles = inside
 resharper_indent_typeparam_angles = inside
 resharper_indent_type_constraints = true
 resharper_indent_wrapped_function_names = false
-resharper_instance_members_qualify_declared_in = base_class
+resharper_instance_members_qualify_declared_in =
 resharper_int_align_assignments = false
 resharper_int_align_binary_expressions = false
 resharper_int_align_declaration_names = false
@@ -788,7 +912,7 @@ resharper_place_simple_switch_expression_on_single_line = false
 resharper_place_type_attribute_on_same_line = false
 resharper_place_type_constraints_on_same_line = true
 resharper_prefer_explicit_discard_declaration = false
-resharper_prefer_separate_deconstructed_variables_declaration = true
+resharper_prefer_separate_deconstructed_variables_declaration = false
 resharper_preserve_spaces_inside_tags = pre,textarea
 resharper_qualified_using_at_nested_scope = false
 resharper_quote_style = doublequoted
@@ -939,6 +1063,7 @@ resharper_space_within_typeof_parentheses = false
 resharper_space_within_type_argument_angles = false
 resharper_space_within_type_parameter_angles = false
 resharper_space_within_type_parameter_parentheses = false
+resharper_csharp_allow_alias = false
 resharper_special_else_if_treatment = true
 resharper_static_members_qualify_members = none
 resharper_static_members_qualify_with = declared_type
@@ -1044,7 +1169,7 @@ resharper_arrange_default_value_when_type_evident_highlighting = suggestion
 resharper_arrange_default_value_when_type_not_evident_highlighting = suggestion
 resharper_arrange_local_function_body_highlighting = error
 resharper_arrange_method_or_operator_body_highlighting = error
-resharper_arrange_missing_parentheses_highlighting = hint
+resharper_arrange_missing_parentheses_highlighting = none
 resharper_arrange_namespace_body_highlighting = error
 resharper_arrange_object_creation_when_type_evident_highlighting = suggestion
 resharper_arrange_object_creation_when_type_not_evident_highlighting = suggestion
@@ -1159,7 +1284,7 @@ resharper_convert_to_using_declaration_highlighting = suggestion
 resharper_convert_to_vb_auto_property_highlighting = suggestion
 resharper_convert_to_vb_auto_property_when_possible_highlighting = hint
 resharper_convert_to_vb_auto_property_with_private_setter_highlighting = hint
-resharper_convert_type_check_pattern_to_null_check_highlighting = warning
+resharper_convert_type_check_pattern_to_null_check_highlighting = none
 resharper_convert_type_check_to_null_check_highlighting = warning
 resharper_co_variant_array_conversion_highlighting = warning
 resharper_c_declaration_with_implicit_int_type_highlighting = warning
@@ -1278,8 +1403,8 @@ resharper_meaningless_default_parameter_value_highlighting = warning
 resharper_member_can_be_internal_highlighting = none
 resharper_member_can_be_made_static_global_highlighting = hint
 resharper_member_can_be_made_static_local_highlighting = hint
-resharper_member_can_be_private_global_highlighting = suggestion
-resharper_member_can_be_private_local_highlighting = suggestion
+resharper_member_can_be_private_global_highlighting = hint
+resharper_member_can_be_private_local_highlighting = hint
 resharper_member_can_be_protected_global_highlighting = suggestion
 resharper_member_can_be_protected_local_highlighting = suggestion
 resharper_member_hides_interface_member_with_default_implementation_highlighting = warning
@@ -1407,7 +1532,7 @@ resharper_redundant_assignment_highlighting = warning
 resharper_redundant_attribute_parentheses_highlighting = hint
 resharper_redundant_attribute_usage_property_highlighting = suggestion
 resharper_redundant_base_constructor_call_highlighting = warning
-resharper_redundant_base_qualifier_highlighting = warning
+resharper_redundant_base_qualifier_highlighting = none
 resharper_redundant_blank_lines_highlighting = none
 resharper_redundant_bool_compare_highlighting = warning
 resharper_redundant_case_label_highlighting = warning
@@ -1417,7 +1542,7 @@ resharper_redundant_check_before_assignment_highlighting = warning
 resharper_redundant_collection_initializer_element_braces_highlighting = hint
 resharper_redundant_configure_await_highlighting = suggestion
 resharper_redundant_declaration_semicolon_highlighting = hint
-resharper_redundant_default_member_initializer_highlighting = warning
+resharper_redundant_default_member_initializer_highlighting = hint
 resharper_redundant_delegate_creation_highlighting = warning
 resharper_redundant_disable_warning_comment_highlighting = warning
 resharper_redundant_discard_designation_highlighting = suggestion
@@ -1743,3 +1868,17 @@ resharper_void_method_with_must_use_return_value_attribute_highlighting = warnin
 resharper_with_expression_instead_of_initializer_highlighting = suggestion
 resharper_wrong_indent_size_highlighting = none
 resharper_xunit_xunit_test_with_console_output_highlighting = warning
+resharper_arrange_constructor_or_destructor_body_highlighting = hint
+resharper_arrange_local_function_body_highlighting = hint
+resharper_arrange_method_or_operator_body_highlighting = hint
+resharper_arrange_null_checking_pattern_highlighting = suggestion
+resharper_enforce_do_while_statement_braces_highlighting = warning
+resharper_enforce_fixed_statement_braces_highlighting = warning
+resharper_enforce_foreach_statement_braces_highlighting = none
+resharper_enforce_for_statement_braces_highlighting = none
+resharper_enforce_if_statement_braces_highlighting = none
+resharper_enforce_lock_statement_braces_highlighting = warning
+resharper_enforce_while_statement_braces_highlighting = none
+resharper_remove_redundant_braces_highlighting = hint
+resharper_suggest_discard_declaration_var_style_highlighting = warning
+resharper_prefer_concrete_value_over_default_highlighting = hint
